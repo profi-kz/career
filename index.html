@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>PROFI — подбор профессии</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>
+const NAVY={50:"#F2F7FF",100:"#E4EDFF",200:"#C9DAFF",300:"#9FBBF2",400:"#5D86D9",500:"#2A5BC2",600:"#0A3A9E",700:"#00247D",800:"#001B5E",900:"#00123D"};
+tailwind.config={theme:{extend:{colors:{indigo:NAVY,violet:{...NAVY,600:"#00247D",700:"#001B5E"}},fontFamily:{sans:['"Plus Jakarta Sans"','Inter','system-ui','sans-serif']}}}};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{font-family:"Plus Jakarta Sans",Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#0f172a;-webkit-font-smoothing:antialiased;background:radial-gradient(900px 520px at 6% -6%,#DCE8FF 0,transparent 62%),radial-gradient(760px 480px at 100% 0,#E6EFFF 0,transparent 58%),linear-gradient(180deg,#F2F7FF 0,#FFFFFF 70%);background-attachment:fixed}
+@keyframes fi{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.fi{animation:fi .35s ease both}
+.hero-btn{background:linear-gradient(135deg,#0A3A9E 0%,#00247D 100%);box-shadow:0 14px 30px -10px rgba(0,36,125,.55),inset 0 1px 0 rgba(255,255,255,.18);transition:transform .25s ease,box-shadow .25s ease,background-position .4s ease;background-size:160% 100%;background-position:0 0}
+.hero-btn:hover{transform:translateY(-3px);box-shadow:0 20px 38px -12px rgba(0,36,125,.65),inset 0 1px 0 rgba(255,255,255,.22);background-position:100% 0}
+.hero-btn:active{transform:translateY(-1px)}
+.hero-btn:focus-visible{outline:3px solid #9FBBF2;outline-offset:3px}
+.hero-btn svg{transition:transform .25s ease}.hero-btn:hover svg{transform:translateX(4px)}
+.card-soft{background:rgba(255,255,255,.9);border:1px solid #E1EAF8;box-shadow:0 10px 30px -18px rgba(0,36,125,.28);transition:transform .25s ease,box-shadow .25s ease}
+.card-soft:hover{transform:translateY(-3px);box-shadow:0 18px 38px -18px rgba(0,36,125,.38)}
+@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.float{animation:fl 6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.fi,.float{animation:none}.hero-btn,.card-soft{transition:none}}
+@keyframes ld{from{width:0}to{width:100%}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const {useState,useEffect}=React;
+const html=htm.bind(React.createElement);
+const t=(o,l)=>typeof o==="string"?o:(o&&o[l])||(o&&o.ru)||"";
+const L=(ru,kz,en)=>({ru,kz,en});
+const SO=(ru,fru,kz,fkz,en,fen,st,eg)=>({t:L(ru,kz,en),fb:L(fru,fkz,fen),st,en:eg});
+const SI=(ti,q,o)=>({t:ti,q,o});
+
+const P={
+ arr:"M5 12h14M12 5l7 7-7 7",back:"M19 12H5M12 19l-7-7 7-7",ok:"M20 6 9 17l-5-5",x:"M18 6 6 18M6 6l12 12",
+ clk:"M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM12 6v6l4 2",sp:"M12 3l1.9 5.8L20 10l-6.1 1.2L12 17l-1.9-5.8L4 10l6.1-1.2z",
+ ban:"M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM4.9 4.9l14.2 14.2",tg:"M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z",
+ re:"M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5",pl:"M6 4l14 8-14 8z"
+};
+const Ic=({n,c="w-5 h-5"})=>html`<svg className=${c} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d=${P[n]}/></svg>`;
+
+const Logo=({size=44})=>html`<svg width=${size} height=${size*1.2} viewBox="0 0 48 58" fill="none" aria-hidden="true">
+ <defs>
+  <linearGradient id="pg" x1="6" y1="0" x2="42" y2="56" gradientUnits="userSpaceOnUse"><stop stopColor="#0A3A9E"/><stop offset="1" stopColor="#00247D"/></linearGradient>
+  <clipPath id="pc"><circle cx="24" cy="22" r="14.5"/></clipPath>
+ </defs>
+ <path d="M24 1.5C12.1 1.5 2.5 10.9 2.5 22.5c0 14.9 16.6 31.7 20.7 35.4.5.4 1.1.4 1.6 0C28.9 54.2 45.5 37.4 45.5 22.5 45.5 10.9 35.9 1.5 24 1.5z" fill="url(#pg)"/>
+ <circle cx="24" cy="22" r="14.5" fill="#F2F7FF"/>
+ <g clipPath="url(#pc)">
+  <circle cx="24" cy="15.2" r="4.6" fill="#00247D"/>
+  <path d="M8 40c0-8.6 6.8-14.4 16-14.4S40 31.4 40 40z" fill="#00247D"/>
+  <path d="M19.6 25.8 24 32.6l4.4-6.8c-1.3-.6-2.8-.9-4.4-.9s-3.1.3-4.4.9z" fill="#FFFFFF"/>
+  <path d="M24 28.8l-1.7 1.4 1 6.2h1.4l1-6.2z" fill="#0A3A9E"/>
+  <path d="M22.4 27.2h3.2l.6 1.7h-4.4z" fill="#0A3A9E"/>
+  <path d="M19.6 25.8 22.6 33l-4.8 1.6zM28.4 25.8 25.4 33l4.8 1.6z" fill="#0A3A9E" opacity=".55"/>
+ </g>
+</svg>`;
+
+const UI={
+ ru:{
+  school:"Акбобек лицей",
+  h1a:"От мечты к ",h1b:"профессии",h1c:" — один шаг",
+  sub:"Ваш осознанный путь начинается здесь",
+  desc:"Алгоритм проанализирует учебные интересы, образ жизни, выбранный город, условия труда и профессиональные цели, чтобы предложить 5 наиболее подходящих направлений и показать реальный рабочий день.",
+  start:"Начать подбор",
+  f1t:"16 точных параметров",f1d:"Учитываем предметы, график, формат обучения, город и личные приоритеты.",
+  f2t:"Вузы РК и зарубежья",f2d:"Подбираем профильные университеты с учётом выбранного вами города.",
+  f3t:"Симулятор рабочего дня",f3d:"Три реалистичные ситуации с 4 вариантами решений и подробным разбором.",
+  step:"Шаг",of:"из",back:"Назад",next:"Далее",finish:"Получить результат",skip:"Пропустить шаг",
+  freeLabel:"Свой вариант или уточнение",
+  freeCityLabel:"Укажите ваш город (если уже учитесь в вузе/колледже или планируете другой город)",
+  load:["Анализируем пересечение интересов и учебных предметов...","Учитываем выбранный город, условия труда и ограничения...","Подбираем 5 оптимальных профессий и профильные вузы..."],
+  resTitle:"Топ-5 подходящих профессий",
+  resSub:"Это ориентир для осознанного выбора, который вы всегда можете пересмотреть.",
+  updated:"Подборка обновлена: исключены направления — ",restore:"Вернуть всё",
+  match:"% совпадение",top:"место",
+  why:"Почему это направление вам подходит",
+  routine:"Из чего состоит 80% рабочего дня",
+  exams:"Профильные предметы для поступления",
+  univs:"Подходящие вузы для поступления",
+  univKz:"В Казахстане (с учётом выбранного города):",
+  univAbroad:"За рубежом:",
+  workCities:"Востребованные города для работы",
+  demandLbl:{high:"Высокий спрос",growing:"Растущий спрос",medium:"Средний спрос"},
+  real:"Соответствие условиям и реалистичность",
+  realBadges:["хорошие шансы","реально, есть нюансы","высокие требования"],
+  realBar:"Совпадение с ожиданиями по среде, графику и целям",
+  subLbls:["Среда","Цели","Условия"],
+  noRisk:"Серьёзных противоречий с вашими предпочтениями не выявлено.",
+  simBtn:"Один день в этой профессии",
+  planB:"Смежные направления (План Б)",
+  planBDesc:"Полученные навыки легко переносятся в родственные специальности:",
+  aiNote:"Интеграция с ИИ-консультантом.",
+  aiSub:"Здесь можно подключить внешний LLM API для развёрнутого карьерного отчёта.",
+  showJson:"Показать собранный JSON-профиль",
+  restart:"Пройти тестирование заново",
+  simBadge:"Один день в профессии",simStress:"Уровень нагрузки",simEngage:"Вовлечённость",
+  simStage:"Ситуация",simNext:"Следующая ситуация",simSummaryBtn:"Показать итог дня",
+  simDoneTitle:"Итог рабочего дня.",
+  simGood:"Рабочий ритм и характер задач вам хорошо подходят: вовлечённость высокая, а нагрузка остаётся комфортной.",
+  simBad:"Судя по вашим реакциям, такой формат работы вызывает повышенную нагрузку. Это важный и полезный вывод.",
+  simMid:"Ощущения сбалансированы. Рекомендуем сравнить несколько профессий в симуляторе и изучить программу обучения.",
+  simYes:"Подходит — повысить приоритет в подборке",
+  simNo:"Не подходит — исключить из подборки",
+  simClose:"Закрыть без изменений"
+ },
+ kz:{
+  school:"Ақбөбек лицейі",
+  h1a:"Арманнан ",h1b:"мамандыққа",h1c:" — бір қадам",
+  sub:"Сіздің саналы кәсіби жолыңыз осы жерден басталады",
+  desc:"Алгоритм оқу пәндерін, өмір салтын, таңдалған қаланы, еңбек жағдайларын және кәсіби мақсаттарды талдап, ең қолайлы 5 бағытты ұсынады және жұмыс күнін көрсетеді.",
+  start:"Іріктеуді бастау",
+  f1t:"16 нақты параметр",f1d:"Пәндер, жұмыс кестесі, оқу форматы, қала және жеке басымдықтар ескеріледі.",
+  f2t:"ҚР және шетелдік ЖОО",f2d:"Сіз таңдаған қаланы ескере отырып бейіндік университеттерді ұсынамыз.",
+  f3t:"Жұмыс күні симуляторы",f3d:"Әр мамандық бойынша 3 нақты жағдаят, 4 жауап нұсқасы және түсіндірмесі.",
+  step:"Қадам",of:"/",back:"Артқа",next:"Келесі",finish:"Нәтижені көру",skip:"Қадамды өткізу",
+  freeLabel:"Өз нұсқаңыз немесе қосымша мәлімет",
+  freeCityLabel:"Қалаңызды жазыңыз (егер ЖОО/колледжде оқып жүрсеңіз немесе басқа қаланы таңдасаңыз)",
+  load:["Қызығушылықтар мен оқу пәндерінің қиылысын талдаудамыз...","Таңдалған қаланы, еңбек жағдайларын және шектеулерді ескерудеміз...","Ең қолайлы 5 мамандық пен бейіндік ЖОО-ларды іріктеудеміз..."],
+  resTitle:"Сізге ең қолайлы 5 мамандық",
+  resSub:"Бұл — саналы таңдау жасауға арналған бағдар, оны кез келген уақытта қайта қарауға болады.",
+  updated:"Іріктеу жаңартылды, алынып тасталған бағыттар — ",restore:"Барлығын қайтару",
+  match:"% сәйкестік",top:"орын",
+  why:"Неліктен бұл бағыт сізге сәйкес келеді",
+  routine:"Жұмыс күнінің 80%-ы неден тұрады",
+  exams:"Түсуге қажетті бейіндік пәндер",
+  univs:"Оқуға түсуге арналған ЖОО-лар",
+  univKz:"Қазақстанда (таңдалған қаланы ескере отырып):",
+  univAbroad:"Шетелде:",
+  workCities:"Жұмыс істеуге сұранысы жоғары қалалар",
+  demandLbl:{high:"Жоғары сұраныс",growing:"Өсіп келе жатқан сұраныс",medium:"Орташа сұраныс"},
+  real:"Шарттарға сәйкестігі және шынайылығы",
+  realBadges:["жақсы мүмкіндік","шынайы, ескеретін тұстар бар","жоғары талаптар"],
+  realBar:"Орта, кесте және мақсаттар бойынша күтулермен сәйкестік",
+  subLbls:["Орта","Мақсат","Шарттар"],
+  noRisk:"Сіздің қалауларыңызбен елеулі қайшылықтар анықталған жоқ.",
+  simBtn:"Осы мамандықтағы бір күн",
+  planB:"Сабақтас бағыттар (Б жоспары)",
+  planBDesc:"Алынған дағдылар жақын мамандықтарға оңай ауысады:",
+  aiNote:"ЖИ-кеңесшімен интеграция.",
+  aiSub:"Мұнда толық кәсіби есеп алу үшін сыртқы LLM API қосуға болады.",
+  showJson:"Жинақталған JSON-профильді көрсету",
+  restart:"Тестті қайта өту",
+  simBadge:"Мамандықтағы бір күн",simStress:"Жүктеме деңгейі",simEngage:"Қызығушылық",
+  simStage:"Жағдаят",simNext:"Келесі жағдаят",simSummaryBtn:"Күн қорытындысын көру",
+  simDoneTitle:"Жұмыс күнінің қорытындысы.",
+  simGood:"Жұмыс ырғағы мен міндеттер сипаты сізге жақсы сәйкес келеді: қызығушылық жоғары, жүктеме қолайлы.",
+  simBad:"Жауаптарыңызға қарағанда, мұндай жұмыс форматы жоғары жүктеме тудырады. Бұл — маңызды әрі пайдалы қорытынды.",
+  simMid:"Әсерлер теңгерімді. Симуляторда бірнеше мамандықты салыстырып, оқу бағдарламасын зерттеуді ұсынамыз.",
+  simYes:"Сәйкес келеді — іріктеуде басымдық беру",
+  simNo:"Сәйкес келмейді — іріктеуден алып тастау",
+  simClose:"Өзгеріссіз жабу"
+ },
+ en:{
+  school:"Akbobek Lyceum",
+  h1a:"From dream to ",h1b:"profession",h1c:" — one step",
+  sub:"Your informed career journey starts here",
+  desc:"Our algorithm analyzes your academic interests, preferred city, working conditions, and career goals to recommend the top 5 matching professions with a realistic workday simulator.",
+  start:"Start Assessment",
+  f1t:"16 Precise Criteria",f1d:"Evaluates subjects, schedule, study format, preferred city, and personal goals.",
+  f2t:"KZ & Global Universities",f2d:"Recommends relevant universities tailored to your chosen city or abroad.",
+  f3t:"Workday Simulator",f3d:"Three realistic scenarios with 4 choices each and clear explanations.",
+  step:"Step",of:"of",back:"Back",next:"Next",finish:"View Results",skip:"Skip step",
+  freeLabel:"Your own option or additional details",
+  freeCityLabel:"Enter your city (if you already study at a university/college or plan another city)",
+  load:["Analyzing intersections between your interests and subjects...","Factoring in your preferred city, work environment, and constraints...","Selecting the top 5 professions and matching universities..."],
+  resTitle:"Top 5 Recommended Professions",
+  resSub:"Use these recommendations as a structured guide for your career decision.",
+  updated:"List updated; excluded professions — ",restore:"Restore all",
+  match:"% match",top:"rank",
+  why:"Why this profession fits your profile",
+  routine:"What 80% of the workday looks like",
+  exams:"Core subjects for admission",
+  univs:"Recommended Universities",
+  univKz:"In Kazakhstan (considering your chosen city):",
+  univAbroad:"Abroad:",
+  workCities:"Key cities for employment",
+  demandLbl:{high:"High Demand",growing:"Growing Demand",medium:"Steady Demand"},
+  real:"Feasibility & Condition Alignment",
+  realBadges:["strong fit","realistic with nuances","high requirements"],
+  realBar:"Alignment with your environment, schedule, and goal preferences",
+  subLbls:["Environment","Goals","Conditions"],
+  noRisk:"No major conflicts with your preferences were detected.",
+  simBtn:"A Day in This Profession",
+  planB:"Related Career Paths (Plan B)",
+  planBDesc:"Skills gained in these roles transfer smoothly into adjacent fields:",
+  aiNote:"AI Career Advisor Integration.",
+  aiSub:"An external LLM API can be connected here for an extended career report.",
+  showJson:"Show collected JSON profile",
+  restart:"Retake Assessment",
+  simBadge:"A Day in the Profession",simStress:"Workload Stress",simEngage:"Engagement",
+  simStage:"Scenario",simNext:"Next Scenario",simSummaryBtn:"Show Day Summary",
+  simDoneTitle:"End-of-Day Summary.",
+  simGood:"This work rhythm and task profile align well with you: engagement is high and stress remains manageable.",
+  simBad:"Based on your responses, this work format creates elevated stress. That is a valuable finding to consider early.",
+  simMid:"Your responses are balanced. Consider trying the simulator for a few other professions and reviewing study programs.",
+  simYes:"Good fit — increase priority in results",
+  simNo:"Not a fit — exclude from results",
+  simClose:"Close without changes"
+ }
+};
+
+const Header=({lang,setLang})=>{
+ const u=UI[lang];
+ return html`<header className="sticky top-0 z-30 border-b border-indigo-100/70 bg-white/75 backdrop-blur-md" style=${{paddingTop:"env(safe-area-inset-top,0px)"}}>
+ <div className="max-w-6xl mx-auto px-3 sm:px-6 h-16 sm:h-[72px] flex items-center justify-between gap-2">
+  <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+   <${Logo} size=${32}/>
+   <div className="leading-none">
+    <div className="text-[20px] sm:text-[26px] font-extrabold tracking-tight text-indigo-700">PROFI</div>
+    <div className="mt-0.5 text-[8px] sm:text-[10px] font-semibold tracking-[.3em] text-indigo-500/90">SINCE 2026</div>
+   </div>
+  </div>
+  <div className="flex items-center gap-1.5 sm:gap-3">
+   <div className="inline-flex items-center p-0.5 sm:p-1 rounded-full border border-indigo-100 bg-indigo-50/90 shadow-sm" role="group" aria-label="Language">
+    ${["en","ru","kz"].map(l=>html`<button key=${l} onClick=${()=>setLang(l)} className=${"px-2 sm:px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-bold uppercase transition "+(lang===l?"bg-indigo-600 text-white shadow-sm":"text-indigo-700 hover:bg-white/80")}>${l}</button>`)}
+   </div>
+   <div className="hidden xs:flex sm:flex items-center gap-1.5 pl-2.5 pr-3 sm:pr-4 py-1.5 sm:py-2 rounded-full border border-indigo-100 bg-indigo-50/80 text-indigo-700 shadow-sm">
+    <svg className="w-4 h-4 sm:w-[18px] sm:h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.2 2.7 3 6 3s6-1.8 6-3v-5"/></svg>
+    <span className="text-xs sm:text-sm font-bold whitespace-nowrap">${u.school}</span>
+   </div>
+  </div>
+ </div>
+</header>`;
+};
+
+const STEPS=[
+ {k:"s",e:"📚",m:5,
+  t:L("Какие учебные предметы вызывают у вас наибольший интерес?","Қандай оқу пәндері сізге ең қызықты?","Which academic subjects interest you most?"),
+  sub:L("Выберите до 5 предметов. Важен искренний интерес, а не только оценки","5 пәнге дейін таңдаңыз. Баға емес, қызығушылық маңызды","Select up to 5 subjects based on genuine interest"),
+  sup:L("Опора на интересные предметы помогает выбрать комфортное направление обучения.","Қызықты пәндерге сүйену оқу бағытын дұрыс таңдауға көмектеседі.","Focusing on engaging subjects makes university study smoother."),
+  ph:L("Например: особенно интересует органическая химия или экономика...","Мысалы: органикалық химия немесе экономика ерекше қызықтырады...","For example: organic chemistry or economics..."),
+  o:{math:L("Математика","Математика","Mathematics"),it:L("Информатика и программирование","Информатика және бағдарламалау","Computer Science & IT"),phys:L("Физика","Физика","Physics"),chem:L("Химия","Химия","Chemistry"),bio:L("Биология","Биология","Biology"),geo:L("География","География","Geography"),hist:L("История","Тарих","History"),soc:L("Обществознание и право","Қоғамтану және құқық","Social Studies & Law"),econ:L("Экономика и финансы","Экономика және қаржы","Economics & Finance"),lit:L("Литература","Әдебиет","Literature"),lang:L("Иностранные языки","Шет тілдері","Foreign Languages"),art:L("Искусство и черчение","Бейнелеу өнері және сызу","Arts & Drafting"),tech:L("Технология и конструирование","Технология және құрастыру","Technology & Engineering"),psy:L("Психология","Психология","Psychology"),pe:L("Физкультура и анатомия","Дене шынықтыру және анатомия","Physical Ed & Anatomy"),music:L("Музыка и медиаискусство","Музыка және медиаөнер","Music & Media Arts")}},
+ {k:"a",e:"⚡",m:5,
+  t:L("Какая деятельность приносит вам наибольшее удовлетворение?","Қандай қызмет түрі сізге көбірек қанағаттану сыйлайды?","Which types of activities do you enjoy most?"),
+  sub:L("Выберите до 5 вариантов","5 нұсқаға дейін таңдаңыз","Choose up to 5 options"),
+  sup:L("Не обязательно уметь всё прямо сейчас — достаточно того, что вызывает отклик.","Қазір бәрін білу міндетті емес — сізге жақын бағытты таңдау жеткілікті.","You do not need prior experience; pick what resonates."),
+  ph:L("Опишите своими словами задачи, которые вам нравится решать...","Шешуді ұнататын міндеттерді өз сөзіңізбен жазыңыз...","Describe tasks you enjoy solving..."),
+  o:{analyze:L("Анализировать данные и закономерности","Деректер мен заңдылықтарды талдау","Analyzing data and patterns"),program:L("Программировать и автоматизировать","Бағдарламалау және автоматтандыру","Programming and automating"),build:L("Проектировать здания и механизмы","Ғимараттар мен механизмдерді жобалау","Designing structures and systems"),repair:L("Собирать, настраивать и чинить технику","Техниканы жинау, баптау және жөндеу","Assembling and repairing equipment"),treat:L("Помогать в лечении и охране здоровья","Емдеу мен денсаулық сақтауға көмектесу","Supporting health and treatment"),teach:L("Объяснять сложные темы и обучать","Күрделі тақырыптарды түсіндіру және оқыту","Explaining concepts and teaching"),manage:L("Управлять проектами и людьми","Жобалар мен адамдарды басқару","Managing projects and teams"),negotiate:L("Вести переговоры и презентовать","Келіссөздер жүргізу және таныстыру","Negotiating and presenting"),legal:L("Работать с законами и документами","Заңдармен және құжаттармен жұмыс істеу","Working with laws and contracts"),finance:L("Вести финансовые расчёты и бюджеты","Қаржылық есептеулер мен бюджет жүргізу","Managing budgets and accounting"),research:L("Проводить лабораторные исследования","Зертханалық зерттеулер жүргізу","Conducting lab research"),create:L("Создавать медиаконтент и визуал","Медиаконтент пен визуал жасау","Creating media and visual content"),translate:L("Работать с текстами и языками","Мәтіндермен және тілдермен жұмыс істеу","Working with texts and languages"),nature_act:L("Работать с природой, растениями, животными","Табиғатпен, өсімдіктермен, жануарлармен жұмыс","Working with nature, plants, animals")}},
+ {k:"h",e:"🎯",m:6,
+  t:L("Чем вы увлекаетесь в свободное время?","Бос уақытыңызда немен айналысқанды ұнатасыз?","What are your hobbies outside of study?"),
+  sub:L("Выберите до 6 увлечений — они отражают ваши природные склонности","6 бағытқа дейін таңдаңыз — олар табиғи бейімділікті көрсетеді","Select up to 6 hobbies"),
+  sup:L("Добровольные интересы часто лучше всего подсказывают подходящую профессию.","Ерікті қызығушылықтар сәйкес мамандықты дәлірек көрсетеді.","Voluntary hobbies often reveal genuine strengths."),
+  ph:L("Например: веду школьный блог, разбираю автомобили, занимаюсь волонтёрством...","Мысалы: мектеп блогын жүргіземін, көлік құрылымын зерттеймін...","For example: media club, mechanics, volunteering..."),
+  o:{coding_h:L("Программирование и приложения","Бағдарламалау және қосымшалар","Coding and software"),robotics_h:L("Робототехника, электроника, 3D-печать","Робототехника, электроника, 3D-баспа","Robotics and 3D printing"),photo_vid:L("Фотография, видеосъёмка и монтаж","Фото, бейнетүсірілім және монтаж","Photography and video editing"),reading:L("Научная, деловая или художественная литература","Ғылыми, іскерлік немесе көркем әдебиет","Science, business, or fiction reading"),languages_h:L("Изучение иностранных языков","Шет тілдерін үйрену","Learning foreign languages"),board_h:L("Стратегические игры и головоломки","Стратегиялық ойындар мен басқатырғыштар","Strategy games and puzzles"),sport_h:L("Спорт, туризм и активный отдых","Спорт, туризм және белсенді демалыс","Sports and outdoor activity"),volunteer:L("Волонтёрство и социальные проекты","Еріктілік және әлеуметтік жобалар","Volunteering and social projects"),events_h:L("Организация мероприятий","Іс-шараларды ұйымдастыру","Organizing events"),auto_h:L("Автомобили и механизмы","Автокөліктер мен механизмдер","Cars and mechanics"),cooking_h:L("Кулинария и пищевые опыты","Аспаздық және тағам тәжірибелері","Culinary and food experiments"),animals_h:L("Уход за животными и растениями","Жануарлар мен өсімдіктерге күтім","Caring for animals and plants"),finance_h:L("Инвестиции, бизнес-кейсы, экономика","Инвестициялар, бизнес-кейстер","Investing and business cases"),drawing_h:L("Рисование, скетчинг и черчение","Сурет салу және сызу","Drawing and drafting"),debate_h:L("Дебаты и публичные выступления","Дебаттар және көпшілік алдында сөйлеу","Debate and public speaking"),music_h:L("Музыка и звукорежиссура","Музыка және дыбыс режиссурасы","Music and audio production")}},
+ {k:"focus",e:"🧭",m:3,
+  t:L("С чем вам комфортнее всего работать в основной деятельности?","Негізгі жұмыста немен көбірек айналысқан ыңғайлы?","What is the primary focus you prefer to work with?"),
+  sub:L("Выберите до 3 ключевых направлений","3 негізгі бағытқа дейін таңдаңыз","Choose up to 3 primary focus areas"),
+  sup:L("Это помогает разделить технические, аналитические, гуманитарные и управленческие роли.","Бұл техникалық, талдау, гуманитарлық және басқару рөлдерін ажыратуға көмектеседі.","Clarifies technical, analytical, and people-oriented preferences."),
+  ph:L("Уточните, какое сочетание вам ближе...","Қандай үйлесім жақын екенін жазыңыз...","Specify a preferred combination..."),
+  o:{people:L("С людьми (помощь, обучение, переговоры)","Адамдармен (көмек, оқыту, келіссөз)","People (care, teaching, leadership)"),tech:L("С машинами, сетями и оборудованием","Машиналармен, желілермен және жабдықпен","Machinery and engineering systems"),data:L("С цифрами, кодом и аналитикой","Сандармен, кодпен және талдаумен","Data, code, and analytics"),docs:L("С законами, договорами и текстами","Заңдармен, шарттармен және мәтіндермен","Laws, contracts, and texts"),finance_f:L("С финансами, бюджетами и сделками","Қаржымен, бюджеттермен және мәмілелермен","Finance, budgets, and deals"),nature:L("С биологией, медициной и природой","Биологиямен, медицинамен және табиғатпен","Biology, medicine, and nature"),creative:L("С архитектурой, медиа и визуалом","Сәулетпен, медиа және визуалмен","Architecture, media, and visuals"),physical:L("Со строительством, транспортом и логистикой","Құрылыспен, көлікпен және логистикамен","Construction, transport, and logistics")}},
+ {k:"sched",e:"🕒",m:3,
+  t:L("Какой график и ритм работы вам подходят больше всего?","Қандай жұмыс кестесі мен ырғағы сізге ең қолайлы?","Which work schedule and pace suit you best?"),
+  sub:L("Выберите до 3 вариантов","3 нұсқаға дейін таңдаңыз","Select up to 3 options"),
+  sup:L("Режим дня сильно влияет на продуктивность и комфорт в профессии.","Күн тәртібі еңбек өнімділігі мен жайлылыққа тікелей әсер етеді.","Work schedule strongly impacts long-term well-being."),
+  ph:L("Например: готов к вахтовому методу или предпочитаю 5/2...","Мысалы: вахталық әдіске дайынмын немесе 5/2 кестені қалаймын...","For example: open to rotational shifts or 5/2 hours..."),
+  o:{office52:L("Стандартный график 5/2 с понятным расписанием","Тұрақты 5/2 жұмыс кестесі","Standard 5/2 daytime schedule"),flex:L("Гибкий график с фокусом на результат","Нәтижеге бағытталған икемді кесте","Flexible hours focused on output"),remote:L("Удалённая работа","Қашықтан жұмыс істеу","Remote work"),shift:L("Сменный или вахтовый метод (14/14, дежурства)","Ауысымдық немесе вахталық әдіс","Shift-based or rotational schedule"),project:L("Проектный ритм (от запуска до сдачи)","Жобалық ырғақ","Project-based cycles"),field:L("Разъездной характер, выезды на объекты","Нысандар мен алаңдарға шығу","On-site visits and fieldwork"),calm:L("Размеренный темп без постоянной спешки","Асығыссыз, қалыпты қарқын","Steady, measured pace"),dynamic:L("Динамичный темп со сменой задач","Міндеттер жиі ауысатын серпінді ырғақ","Fast-paced dynamic environment")}},
+ {k:"resp",e:"⚖️",m:3,
+  t:L("Какой уровень ответственности вам наиболее комфортен?","Қандай жауапкершілік деңгейі сізге ең қолайлы?","What level of responsibility are you comfortable with?"),
+  sub:L("Выберите до 3 вариантов","3 нұсқаға дейін таңдаңыз","Choose up to 3 options"),
+  sup:L("Одни специалисты раскрываются в управлении, другие — в глубокой экспертной работе.","Бір мамандар басқаруда, басқалары терең сараптамада жақсы ашылады.","Some thrive in management while others excel in specialist roles."),
+  ph:L("Уточните ваше отношение к ответственности...","Жауапкершілікке көзқарасыңызды жазыңыз...","Clarify your comfort with accountability..."),
+  o:{lead:L("Руководить командой и общим результатом","Команданы басқару және ортақ нәтижеге жауап беру","Leading a team and outcomes"),strategic:L("Принимать финансовые и стратегические решения","Қаржылық және стратегиялық шешімдер қабылдау","Strategic and financial decisions"),expert:L("Отвечать за качество личной экспертизы","Жеке сараптамамның сапасына жауап беру","Specialized individual expert work"),standards:L("Обеспечивать безопасность и регламенты","Қауіпсіздік пен регламенттерді сақтау","Safety and regulatory compliance"),team_dec:L("Разделять ответственность в команде","Жауапкершілікті командада бөлісу","Shared team responsibility"),life_resp:L("Высокая социальная/медицинская ответственность","Жоғары әлеуметтік/медициналық жауапкершілік","High human, health, or educational care"),exec:L("Качественно выполнять чётко поставленные задачи","Нақты қойылған міндеттерді сапалы орындау","Reliable execution of clear briefs"),client_resp:L("Отвечать за договорённости перед клиентом","Клиент алдындағы міндеттемеге жауап беру","Owning client deliverables")}},
+ {k:"edu",e:"🎓",m:3,
+  t:L("Какой формат и срок обучения вам подходят?","Қандай оқу форматы мен мерзімі сізге қолайлы?","Which education format and duration suit you?"),
+  sub:L("Выберите до 3 вариантов","3 нұсқаға дейін таңдаңыз","Select up to 3 options"),
+  sup:L("Срок подготовки зависит от сферы: от колледжа (2–3 года) до медицины (6–7 лет).","Дайындық мерзімі салаға байланысты: колледжден (2–3 жыл) медицинаға дейін (6–7 жыл).","Training ranges from vocational college (2–3 yrs) to medicine (6–7 yrs)."),
+  ph:L("Например: уже учусь в вузе или планирую колледж...","Мысалы: ЖОО-да оқимын немесе колледжді жоспарлаймын...","For example: already at university or planning college..."),
+  o:{bachelor4:L("Бакалавриат в университете (4 года)","Университеттегі бакалавриат (4 жыл)","University Bachelor's (4 years)"),med6:L("Длительное обучение (5–7 лет, медицина/наука)","Ұзақ оқу (5–7 жыл, медицина/ғылым)","Extended degree (5–7 years, med/science)"),college:L("Колледж и прикладная профессия (2–3 года)","Колледж және қолданбалы мамандық (2–3 жыл)","Vocational college (2–3 years)"),courses:L("Образование + практические курсы и портфолио","Білім + тәжірибелік курстар мен портфолио","Degree + practical courses and portfolio"),master:L("Бакалавриат + магистратура и наука","Бакалавриат + магистратура және ғылым","Bachelor's + Master's / R&D"),dual:L("Совмещение учёбы со стажировками с 1–2 курса","Оқуды тағылымдамамен ұштастыру","Study combined with early internships"),abroad_edu:L("Поступление в зарубежный университет","Шетелдік университетке түсу","International university degree"),cert:L("Постоянная профессиональная сертификация","Тұрақты кәсіби сертификаттау","Ongoing professional certification")}},
+ {k:"city",e:"🏙️",m:4,
+  t:L("В каком городе Казахстана вы хотите учиться и работать (или за границей)?","Қазақстанның қай қаласында оқып, жұмыс істегіңіз келеді (немесе шетелде)?","In which city in Kazakhstan do you want to study and work (or abroad)?"),
+  sub:L("Выберите до 4 вариантов. Если уже учитесь в вузе/колледже или планируете другой город — впишите его ниже","4 нұсқаға дейін таңдаңыз. Егер ЖОО/колледжде оқып жүрсеңіз немесе басқа қала болса — төменге жазыңыз","Choose up to 4 options, or write your current/target city below"),
+  sup:L("Мы подберём вузы и оценим рынок труда с учётом выбранного города.","Біз таңдалған қаланы ескере отырып ЖОО-лар мен еңбек нарығын ұсынамыз.","We match universities and job markets to your chosen city."),
+  ph:L("Если вы уже учитесь в вузе/колледже или планируете другой город (например: Семей, Туркестан, Кокшетау, Прага), впишите его здесь...","Егер сіз ЖОО/колледжде оқып жүрсеңіз немесе басқа қаланы жоспарласаңыз (мысалы: Семей, Түркістан, Көкшетау, Прага), осында жазыңыз...","If you already study at university/college or plan another city (e.g. Semey, Turkestan, Prague), enter it here..."),
+  o:{astana:L("Астана","Астана","Astana"),almaty:L("Алматы","Алматы","Almaty"),shymkent:L("Шымкент","Шымкент","Shymkent"),aktobe:L("Актобе","Ақтөбе","Aktobe"),atyrau:L("Атырау","Атырау","Atyrau"),karaganda:L("Караганда","Қарағанды","Karaganda"),aktau:L("Актау","Ақтау","Aktau"),pavlodar:L("Павлодар","Павлодар","Pavlodar"),oskemen:L("Усть-Каменогорск","Өскемен","Oskemen"),kostanay:L("Костанай","Қостанай","Kostanay"),taraz:L("Тараз","Тараз","Taraz"),kyzylorda:L("Кызылорда","Қызылорда","Kyzylorda"),semey:L("Семей","Семей","Semey"),turkestan:L("Туркестан","Түркістан","Turkestan"),abroad:L("За границей (Европа, США, Азия)","Шетелде (Еуропа, АҚШ, Азия)","Abroad (Europe, USA, Asia)"),any_kz:L("Любой крупный город Казахстана","Қазақстанның кез келген ірі қаласы","Any major city in Kazakhstan")}},
+ {k:"reloc",e:"✈️",m:3,
+  t:L("Как вы относитесь к переездам и командировкам?","Көшуге және іссапарларға көзқарасыңыз қандай?","How open are you to relocation and business travel?"),
+  sub:L("Выберите до 3 вариантов","3 нұсқаға дейін таңдаңыз","Choose up to 3 options"),
+  sup:L("Мобильность открывает доступ к крупным промышленным и международным проектам.","Ұтқырлық ірі өнеркәсіптік және халықаралық жобаларға жол ашады.","Mobility unlocks major industrial and global opportunities."),
+  ph:L("Уточните готовность к поездкам...","Іссапарларға дайындығыңызды жазыңыз...","Clarify your travel flexibility..."),
+  o:{
+   stay_city:L("Остаться в своём городе","Өз қаламда қалу","Stay in my current city"),
+   move_kz:L("Переехать в другой город Казахстана","Қазақстанның басқа қаласына көшу","Relocate to another city in Kazakhstan"),
+   move_abroad:L("Переехать за рубеж для учёбы или работы","Оқу немесе жұмыс үшін шетелге көшу","Relocate abroad for study or work"),
+   trips_ok:L("Частые командировки по стране","Ел ішіндегі жиі іссапарлар","Frequent domestic business trips"),
+   intl_trips:L("Международные поездки","Халықаралық сапарлар","International travel"),
+   no_move:L("Без переездов и командировок","Көшусіз және іссапарсыз","No relocation or business trips")
+  }
+ },
+ {k:"work_loc",e:"🌍",m:2,
+  t:L("Где вы планируете строить карьеру в перспективе?","Болашақта мансабыңызды қайда құрғыңыз келеді?","Where do you plan to build your career long-term?"),
+  sub:L("Выберите до 2 вариантов","2 нұсқаға дейін таңдаңыз","Choose up to 2 options"),
+  sup:L("Локальный рынок, крупные хабы РК и международные компании предъявляют разные требования.","Жергілікті нарық, ҚР ірі орталықтары және халықаралық компаниялар әртүрлі талап қояды.","Local markets, Kazakhstan hubs, and global firms have distinct requirements."),
+  ph:L("Например: хочу поработать в Астане, затем в Европе...","Мысалы: Астанада жұмыс істеп, кейін Еуропаға ауысқым келеді...","For example: start in Astana, then move to Europe..."),
+  o:{
+   kz_local:L("В родном регионе Казахстана","Қазақстандағы өз өңірімде","In my home region of Kazakhstan"),
+   kz_hubs:L("В крупных городах РК (Алматы, Астана, Шымкент)","ҚР ірі қалаларында (Алматы, Астана, Шымкент)","In major Kazakhstan hubs (Almaty, Astana, Shymkent)"),
+   abroad_main:L("Преимущественно за рубежом","Негізінен шетелде","Primarily abroad"),
+   hybrid_geo:L("Сочетать проекты в РК и за границей","ҚР және шетелдегі жобаларды ұштастыру","Combine roles in Kazakhstan and abroad")
+  }
+ },
+ {k:"goal",e:"🎯",m:3,
+  t:L("Что для вас наиболее важно в будущей профессии?","Болашақ мамандықта сіз үшін не ең маңызды?","What matters most to you in your future profession?"),
+  sub:L("Выберите до 3 приоритетов","3 басымдыққа дейін таңдаңыз","Choose up to 3 priorities"),
+  sup:L("Чёткий приоритет помогает отсеять неподходящие по мотивации варианты.","Нақты басымдық уәждеме жағынан сәйкес келмейтін нұсқаларды сүзуге көмектеседі.","Clear priorities filter out misaligned career paths."),
+  ph:L("Уточните ваши главные цели...","Басты мақсаттарыңызды нақтылаңыз...","Specify your main career goals..."),
+  o:{
+   income:L("Высокий и стабильный доход","Жоғары әрі тұрақты табыс","High and stable income"),
+   demand:L("Уверенный спрос на рынке труда","Еңбек нарығындағы тұрақты сұраныс","Strong job market demand"),
+   growth:L("Карьерный и профессиональный рост","Мансаптық және кәсіби өсу","Career and skill progression"),
+   balance:L("Баланс работы и личной жизни","Жұмыс пен жеке өмір тепе-теңдігі","Work-life balance"),
+   impact:L("Реальная польза людям и обществу","Адамдар мен қоғамға нақты пайда","Meaningful impact on people and society"),
+   autonomy:L("Самостоятельность и понятные задачи","Дербестік және нақты міндеттер","Autonomy and clear scope"),
+   prestige:L("Статус и международные перспективы","Мәртебе және халықаралық перспектива","Prestige and global mobility")
+  }
+ },
+ {k:"anti",e:"🛑",m:4,
+  t:L("Какие условия работы вам точно не подходят?","Қандай жұмыс жағдайлары сізге мүлде сәйкес келмейді?","Which working conditions do you want to avoid?"),
+  sub:L("Выберите до 4 ограничений — алгоритм учтёт их при ранжировании","4 шектеуге дейін таңдаңыз — алгоритм оларды ескереді","Select up to 4 dealbreakers for the ranking engine"),
+  sup:L("Честный отказ от некомфортных факторов снижает риск выгорания.","Ыңғайсыз факторлардан бас тарту кәсіби күйіп кету қаупін азайтады.","Filtering out dealbreakers early lowers burnout risk."),
+  ph:L("Например: не хочу ночных смен или постоянных отчётов...","Мысалы: түнгі ауысым немесе үздіксіз есептер ұнамайды...","For example: no night shifts or heavy reporting..."),
+  o:{
+   paper:L("Избыточная бумажная отчётность","Шамадан тыс құжат рәсімдеу","Excessive paperwork"),
+   stress:L("Постоянный аврал и жёсткие дедлайны","Үздіксіз күйзеліс және қатаң мерзім","Constant crunch and tight deadlines"),
+   mono:L("Монотонное повторение одних и тех же действий","Бірсарынды қайталанатын әрекеттер","Repetitive routine tasks"),
+   talk_heavy:L("Непрерывное общение с потоком клиентов","Клиенттермен үздіксіз сөйлесу","Non-stop client-facing calls"),
+   public_speak:L("Частые публичные выступления","Жиі көпшілік алдында сөйлеу","Frequent public speaking"),
+   night_shifts:L("Ночные смены и дежурства","Түнгі ауысымдар мен кезекшілік","Night shifts and on-call duties"),
+   strict_boss:L("Жёсткий микроменеджмент","Қатаң микроменеджмент","Strict micromanagement"),
+   low_pay:L("Низкий стартовый доход","Төмен бастапқы табыс","Low starting pay")
+  }
+ }
+];
+
+const PROFESSIONS=[
+ {id:"se",demand:"high",cat:["it","math","phys"],
+  n:L("Инженер-программист","Бағдарламалық жасақтама инженері","Software Engineer"),
+  d:L("Проектирует, пишет и поддерживает надёжные веб-сервисы, приложения и внутренние системы компаний.","Компаниялардың веб-сервистерін, қосымшаларын және ішкі жүйелерін жобалайды әрі әзірлейді.","Designs, builds, and maintains reliable web services, applications, and enterprise systems."),
+  why:L("Сочетает логику, алгоритмическое мышление, гибкий формат работы и высокий спрос в РК и мире.","Логиканы, алгоритмдік ойлауды, икемді форматты және жоғары сұранысты үйлестіреді.","Combines analytical problem-solving, flexible work modes, and strong demand."),
+  routine:L("Проектирование архитектуры, написание и ревью кода, тестирование, работа с репозиториями и согласование задач с командой.","Архитектураны жобалау, код жазу және тексеру, репозиториймен жұмыс, командамен келісу.","Architecture design, writing and reviewing code, testing, version control, and team syncs."),
+  exams:L("Математика, Информатика, Английский язык","Математика, Информатика, Ағылшын тілі","Mathematics, Computer Science, English"),
+  kzUni:["Astana IT University (Астана)","KBTU / МУИТ (Алматы)","Назарбаев Университет (Астана)","АУЭС / Satbayev University"],
+  abroadUni:["TU Munich (Германия)","University of Waterloo (Канада)","KAIST (Южная Корея)","ETH Zurich (Швейцария)"],
+  cities:L("Астана, Алматы, Актобе, Караганда, Шымкент","Астана, Алматы, Ақтөбе, Қарағанды, Шымкент","Astana, Almaty, Aktobe, Karaganda, Shymkent"),
+  planB:L("Аналитик данных, Инженер по тестированию (QA), DevOps-инженер","Деректер талдаушысы, QA-инженер, DevOps-инженер","Data Analyst, QA Engineer, DevOps Engineer"),
+  sim:[
+   SI(L("Утро: сбой в оплате","Таң: төлемдегі ақау","Morning: Payment Outage"),
+      L("Перед запуском акции клиенты сообщают об ошибке оплаты. Ваши действия?","Акция алдында клиенттер төлем қатесін хабарлады. Әрекетіңіз?","Clients report checkout errors before a launch. What do you do?"),
+      [SO("Проверить логи, локализовать причину и выпустить точечный фикс","Логтарды тексеріп, себебін тауып, нақты түзету енгізу","Inspect logs, isolate the root cause, and ship a targeted fix","Быстро и безопасно","Тез әрі қауіпсіз","Fast and safe",1,3),
+       SO("Отключить форму оплаты и ждать утра","Төлем формасын өшіріп, таңды күту","Disable checkout and wait until morning","Риск потери выручки","Табыс жоғалту қаупі","Revenue risk",3,0),
+       SO("Перезагрузить сервер наугад без проверки","Тексермей серверді қайта қосу","Restart the server blindly","Может усугубить сбой","Ақауды күшейтуі мүмкін","May worsen outage",4,1),
+       SO("Переложить задачу на поддержку без деталей","Мәліметсіз қолдау қызметіне беру","Hand off to support without context","Затянет решение","Шешімді созады","Delays fix",3,0)]),
+   SI(L("День: спор о сроках","Күн: мерзім туралы дау","Afternoon: Scope Trade-off"),
+      L("Менеджер просит добавить 3 новых экрана до пятницы. Как поступите?","Менеджер жұмаға дейін 3 жаңа экран қосуды сұрайды. Не істейсіз?","A PM asks for 3 new screens by Friday. Your move?"),
+      [SO("Оценить риски качества и предложить поэтапный релиз","Сапа тәуекелін бағалап, кезеңдік релиз ұсыну","Assess quality risks and propose a phased release","Профессиональный компромисс","Кәсіби ымыра","Balanced trade-off",2,3),
+       SO("Согласиться молча и работать без сна","Үндемей келісіп, ұйықсыз істеу","Agree silently and pull all-nighters","Риск ошибок и выгорания","Қате мен шаршау қаупі","Bug & burnout risk",5,1),
+       SO("Жёстко отказать без альтернатив","Баламасыз қатаң бас тарту","Refuse flatly with no options","Ухудшит коммуникацию","Байланысты қиындатады","Strains teamwork",3,1),
+       SO("Упростить тесты ради скорости","Жылдамдық үшін тесттерді қысқарту","Skip tests for speed","Скрытый долг","Жасырын техникалық қарыз","Hidden tech debt",4,1)]),
+   SI(L("Вечер: ревью кода","Кеш: кодты тексеру","Evening: Code Review"),
+      L("Коллега прислал сложный модуль без комментариев. Ваши действия?","Әріптес түсіндірмесіз күрделі модуль жіберді. Әрекетіңіз?","A teammate sends a complex module with no comments. Next step?"),
+      [SO("Задать уточняющие вопросы и предложить тесты на граничные случаи","Нақтылау сұрақтарын қойып, шеткі жағдайларға тест сұрау","Ask clarifying questions and request edge-case tests","Повышает надёжность","Сенімділікті арттырады","Raises reliability",2,3),
+       SO("Одобрить вслепую, чтобы не задерживать","Кідіртпей қарамай бекіту","Approve blindly to save time","Опасно для продакшна","Продакшнға қауіпті","Production risk",3,1),
+       SO("Переписать модуль с нуля самостоятельно","Модульді өзім нөлден қайта жазу","Rewrite the module solo","Потеря времени","Уақыт шығыны","Wastes time",4,2),
+       SO("Оставить комментарий с критикой личности","Жеке сын жазу","Leave a personal critique","Токсичная практика","Уытты тәжірибе","Harmful habit",4,0)])
+  ]},
+ {id:"eng",demand:"high",cat:["phys","math","tech"],
+  n:L("Инженер-механик / Энергетик","Механик-инженер / Энергетик","Mechanical & Energy Engineer"),
+  d:L("Отвечает за проектирование, эксплуатацию и модернизацию оборудования, сетей, промышленных установок и энергосистем.","Жабдықтарды, желілерді, өнеркәсіптік қондырғыларды және энергия жүйелерін жобалайды әрі басқарады.","Designs, maintains, and upgrades industrial machinery, power grids, and energy systems."),
+  why:L("Востребован в реальном секторе Казахстана, на крупных производствах и в международных энергетических проектах.","Қазақстанның нақты секторында, ірі өндірісте және халықаралық жобаларда сұранысқа ие.","Essential across Kazakhstan's industrial hubs, utilities, and global energy projects."),
+  routine:L("Расчёты нагрузок, работа с чертежами и CAD, плановые осмотры, координация подрядчиков и контроль норм безопасности.","Жүктеме есептері, сызбалар мен CAD, жоспарлы тексеру, мердігерлерді үйлестіру, қауіпсіздік.","Load calculations, CAD drawings, inspections, contractor coordination, and safety audits."),
+  exams:L("Математика, Физика, Информатика / Химия","Математика, Физика, Информатика / Химия","Mathematics, Physics, Computer Science / Chemistry"),
+  kzUni:["Satbayev University (Алматы)","АУЭС им. Г. Даукеева","Карагандинский технический университет","АРУ им. К. Жубанова (Актобе)"],
+  abroadUni:["Delft University of Technology (Нидерланды)","RWTH Aachen (Германия)","Politecnico di Milano (Италия)","University of Michigan (США)"],
+  cities:L("Атырау, Актау, Актобе, Усть-Каменогорск, Караганда","Атырау, Ақтау, Ақтөбе, Өскемен, Қарағанды","Atyrau, Aktau, Aktobe, Oskemen, Karaganda"),
+  planB:L("Инженер по автоматизации, Специалист по охране труда, Проектный инженер","Автоматтандыру инженері, Еңбек қауіпсіздігі маманы","Automation Engineer, HSE Specialist, Project Engineer"),
+  sim:[
+   SI(L("Утро: рост температуры узла","Таң: торап температурасының өсуі","Morning: Bearing Overheat"),
+      L("Датчик фиксирует нагрев насоса выше нормы. Что делаете?","Датчик сорғының қызуын көрсетті. Не істейсіз?","A pump sensor flags rising heat. First action?"),
+      [SO("Перевести на резервный контур и провести диагностику","Резервтік контурға ауыстырып, диагностика жасау","Switch to backup line and run diagnostics","Безопасно и системно","Қауіпсіз әрі жүйелі","Safe and systematic",2,3),
+       SO("Игнорировать сигнал до конца смены","Ауысым соңына дейін елемеу","Ignore until shift ends","Риск аварии","Апат қаупі","Breakdown risk",5,0),
+       SO("Снять кожух на работающем агрегате","Жұмыс істеп тұрғанда қаптаманы алу","Remove guard while running","Нарушение ТБ","Қауіпсіздік бұзушылығы","Safety hazard",5,0),
+       SO("Остановить весь завод без согласования","Келісімсіз зауытты тоқтату","Shut down entire plant unapproved","Крупный простой","Ірі тоқтап қалу","Heavy downtime",4,1)]),
+   SI(L("День: замена детали","Күн: бөлшекті ауыстыру","Afternoon: Parts Delay"),
+      L("Оригинальный клапан задерживается на 3 дня. Как реагируете?","Түпнұсқа клапан 3 күнге кешігеді. Әрекетіңіз?","Original valve is delayed 3 days. Your choice?"),
+      [SO("Проверить сертифицированный аналог и оформить допуск","Сертификатталған баламаны тексеріп, рұқсат алу","Verify certified equivalent and clear engineering approval","Точный расчёт","Нақты есеп","Verified alternative",2,3),
+       SO("Поставить первую попавшуюся деталь","Кез келген бөлшекті қою","Install whatever fits","Опасно для узла","Торапқа қауіпті","Unsafe shortcut",5,0),
+       SO("Ничего не делать и ждать","Ештеңе істемей күту","Do nothing and wait","Срыв графика","Кесте бұзылады","Schedule slip",3,1),
+       SO("Подделать акт проверки","Тексеру актісін бұрмалау","Falsify inspection log","Недопустимо","Заңсыз әрі қауіпті","Unacceptable",5,0)]),
+   SI(L("Вечер: отчёт по модернизации","Кеш: жаңғырту есебі","Evening: Retrofit Brief"),
+      L("Нужно обосновать бюджет на обновление энергоузла. Что подготовите?","Энергия торабын жаңарту бюджетін негіздеу керек. Не дайындайсыз?","You must justify a retrofit budget. What do you present?"),
+      [SO("Расчёт окупаемости, экономии энергии и план рисков","Өтелу, энергия үнемдеу есебі және тәуекел жоспары","Payback math, energy savings, and risk mitigation","Убедительно для руководства","Басшылыққа сенімді","Executive-ready",2,3),
+       SO("Только общие слова о прогрессе","Прогресс туралы жалпы сөздер","Generic buzzwords","Не убедит","Сендірмейді","Weak case",3,1),
+       SO("Завысить смету втрое","Сметаны 3 есе өсіру","Inflate budget 3x","Потеря доверия","Сенім жоғалады","Damages trust",4,0),
+       SO("Сдать отчёт без цифр","Сансыз есеп тапсыру","Submit without numbers","Неполные данные","Толық емес дерек","Incomplete",3,1)])
+  ]},
+ {id:"med",demand:"high",cat:["bio","chem","soc"],
+  n:L("Врач общей практики / Клиницист","Жалпы тәжірибе дәрігері / Клиницист","Physician / General Practitioner"),
+  d:L("Проводит диагностику, назначает лечение, координирует профилактику и помогает пациентам сохранять здоровье.","Диагностика жасайды, ем тағайындайды, алдын алуды үйлестіреді және денсаулықты сақтауға көмектеседі.","Diagnoses conditions, plans evidence-based care, coordinates prevention, and supports patient recovery."),
+  why:L("Высокая социальная значимость, стабильный спрос в любом городе и чёткий профессиональный путь.","Жоғары әлеуметтік маңыз, кез келген қаладағы сұраныс және айқын кәсіби жол.","High social impact, resilient demand in every city, and structured clinical training."),
+  routine:L("Приём пациентов, сбор анамнеза, анализ лабораторных данных, ведение карт и междисциплинарные консилиумы.","Науқастарды қабылдау, анамнез жинау, талдауларды бағалау, консилиумдар.","Patient consultations, history taking, lab review, charting, and care coordination."),
+  exams:L("Биология, Химия, Язык обучения","Биология, Химия, Оқу тілі","Biology, Chemistry, Language of Instruction"),
+  kzUni:["КазНМУ им. С. Асфендиярова","Медицинский университет Астаны","ЗКМУ им. М. Оспанова (Актобе)","НАО «Медицинский университет Семея»"],
+  abroadUni:["Charité (Германия)","Karolinska Institutet (Швеция)","University of Tokyo (Япония)","Heidelberg University (Германия)"],
+  cities:L("Актобе, Астана, Алматы, Шымкент, Семей","Ақтөбе, Астана, Алматы, Шымкент, Семей","Aktobe, Astana, Almaty, Shymkent, Semey"),
+  planB:L("Врач-лаборант, Специалист общественного здравоохранения, Клинический исследователь","Зертхана дәрігері, Қоғамдық денсаулық маманы","Lab Specialist, Public Health Analyst, Clinical Researcher"),
+  sim:[
+   SI(L("Утро: нетипичные жалобы","Таң: әдеттен тыс шағым","Morning: Atypical Symptoms"),
+      L("Пациент описывает противоречивые симптомы. Ваш первый шаг?","Науқас қайшылықты белгілерді айтады. Алғашқы қадам?","A patient reports conflicting symptoms. First step?"),
+      [SO("Уточнить анамнез, проверить жизненные показатели и назначить анализы","Анамнез нақтылап, көрсеткіштерді тексеріп, талдау тағайындау","Take full history, check vitals, and order targeted tests","Клиническая точность","Клиникалық дәлдік","Sound triage",3,3),
+       SO("Выписать сильный препарат без обследования","Тексерусіз күшті дәрі жазу","Prescribe strong meds immediately","Риск осложнений","Асқыну қаупі","Safety risk",5,0),
+       SO("Отправить домой без рекомендаций","Кеңессіз үйге қайтару","Dismiss without guidance","Потеря контроля","Бақылау жоғалады","Poor care",4,0),
+       SO("Поставить диагноз по одному симптому","Бір белгімен диагноз қою","Diagnose from one clue","Высокий риск ошибки","Қателік қаупі","Diagnostic bias",4,1)]),
+   SI(L("День: тревожный родственник","Күн: алаңдаулы туыс","Afternoon: Anxious Family"),
+      L("Родственник требует немедленных гарантий исхода. Как общаетесь?","Туысы нәтижеге кепілдік талап етеді. Қалай сөйлесесіз?","A relative demands guaranteed outcomes. How do you respond?"),
+      [SO("Спокойно объяснить этапы лечения, прогнозы и план наблюдения","Ем кезеңдерін, болжамды және бақылау жоспарын түсіндіру","Explain care stages, realistic outlook, and follow-up calmly","Снижает тревогу","Мазасыздықты азайтады","Builds trust",3,3),
+       SO("Пообещать стопроцентное чудо","100% кепілдік беру","Promise guaranteed recovery","Неэтично и неточно","Этикаға қайшы","Misleading",4,1),
+       SO("Резко оборвать разговор","Әңгімені дөрекі үзу","Cut off conversation harshly","Конфликт","Шиеленіс","Escalates tension",4,0),
+       SO("Отказаться отвечать на вопросы","Сұрақтарға жауап бермеу","Refuse all questions","Недоверие","Сенімсіздік","Alienates family",4,0)]),
+   SI(L("Вечер: обновление протокола","Кеш: хаттама жаңартуы","Evening: Guideline Update"),
+      L("Вышли новые клинические рекомендации. Ваши действия?","Жаңа клиникалық ұсынымдар шықты. Әрекетіңіз?","Updated clinical guidelines arrive. What do you do?"),
+      [SO("Изучить изменения и сверить с заведующим отделением","Өзгерістерді оқып, бөлім меңгерушісімен салыстыру","Review updates and align with department lead","Актуальная практика","Өзекті тәжірибе","Evidence-based",2,3),
+       SO("Работать по старым привычкам","Ескі әдетпен жалғастыру","Stick strictly to old habits","Устаревший подход","Ескірген тәсіл","Outdated",3,1),
+       SO("Внедрить в одиночку без проверки","Тексермей жалғыз енгізу","Adopt solo unreviewed","Риск ошибок","Қателік қаупі","Governance risk",4,1),
+       SO("Отложить чтение на год","Бір жылға қалдыру","Ignore for a year","Отставание","Кешеуілдеу","Lags behind",3,0)])
+  ]},
+ {id:"fin",demand:"high",cat:["econ","math","soc"],
+  n:L("Финансовый аналитик / Аудитор","Қаржы талдаушысы / Аудитор","Financial Analyst & Auditor"),
+  d:L("Оценивает риски, моделирует бюджеты, проверяет отчётность и помогает компаниям принимать обоснованные решения.","Тәуекелдерді бағалайды, бюджетті модельдейді, есептілікті тексереді және шешім қабылдауға көмектеседі.","Models budgets, evaluates investment risk, audits statements, and supports capital decisions."),
+  why:L("Нужен банкам, производству, ритейлу и международным корпорациям; легко масштабируется в консалтинг.","Банктерге, өндіріске, ритейлге және корпорацияларға қажет; консалтингке оңай өтеді.","Valued across banking, industry, retail, and global advisory firms."),
+  routine:L("Финансовые модели, сверка отчётности, анализ рентабельности, подготовка презентаций для совета директоров.","Қаржылық модельдер, есепті тексеру, рентабельділік талдауы, есептер дайындау.","Financial modeling, variance analysis, audit checks, and stakeholder decks."),
+  exams:L("Математика, География / Информатика, Иностранный язык","Математика, География / Информатика, Шет тілі","Mathematics, Geography / IT, Foreign Language"),
+  kzUni:["КИМЭП (Алматы)","Университет Нархоз","Maqsut Narikbayev University (Астана)","КБТУ"],
+  abroadUni:["London School of Economics (Великобритания)","Bocconi University (Италия)","Erasmus University Rotterdam (Нидерланды)","NUS (Сингапур)"],
+  cities:L("Алматы, Астана, Атырау, Шымкент","Алматы, Астана, Атырау, Шымкент","Almaty, Astana, Atyrau, Shymkent"),
+  planB:L("Экономист-плановик, Специалист по закупкам, Риск-менеджер","Жоспарлаушы-экономист, Сатып алу маманы, Тәуекел-менеджер","FP&A Specialist, Procurement Analyst, Risk Manager"),
+  sim:[
+   SI(L("Утро: расхождение в балансе","Таң: баланстағы айырмашылық","Morning: Balance Mismatch"),
+      L("В квартальном отчёте не сходится строка расходов. Что делаете?","Тоқсандық есепте шығын жолы сәйкес келмейді. Әрекетіңіз?","A quarterly expense line fails to reconcile. Next step?"),
+      [SO("Проверить первичные проводки и найти источник расхождения","Бастапқы жазбаларды тексеріп, айырма көзін табу","Trace journal entries to locate the exact variance","Точность и контроль","Дәлдік пен бақылау","Audit-grade",2,3),
+       SO("Скрыть разницу в прочих статьях","Айырманы басқа бапқа жасыру","Plug the gap in miscellaneous","Нарушение стандартов","Стандарт бұзушылығы","Compliance breach",5,0),
+       SO("Сдать отчёт с пометкой «позже»","«Кейін» деп тапсыру","Submit unresolved","Срыв контроля","Бақылау әлсірейді","Weak control",4,1),
+       SO("Удалить старые таблицы","Ескі кестелерді өшіру","Delete prior sheets","Потеря аудита","Аудит ізі жоғалады","Destroys trail",5,0)]),
+   SI(L("День: оценка проекта","Күн: жобаны бағалау","Afternoon: Capex Review"),
+      L("Отдел просит одобрить закупку с оптимистичным прогнозом. Ваши действия?","Бөлім оптимистік болжаммен сатып алуды сұрайды. Әрекетіңіз?","A department pitches a capex with optimistic forecasts. Move?"),
+      [SO("Построить консервативный и стресс-сценарий окупаемости","Консервативті және стресс-сценарий есептеу","Build conservative and downside cash-flow cases","Снижает риски","Тәуекелді азайтады","Disciplined view",2,3),
+       SO("Подписать без проверки допущений","Болжамды тексермей қол қою","Sign off unverified","Риск убытков","Шығын қаупі","Capital risk",4,1),
+       SO("Отклонить все заявки на год","Бір жылға барлығын жабу","Freeze all requests","Тормозит развитие","Дамуды тежейді","Overly rigid",3,1),
+       SO("Передать решение без комментария","Түсініксіз өткізу","Forward with no note","Недостаток анализа","Талдау жеткіліксіз","Vague",3,1)]),
+   SI(L("Вечер: закрытие периода","Кеш: кезеңді жабу","Evening: Period Close"),
+      L("Нужно кратко доложить итоги финансовому директору. Что выделите?","Қаржы директорына қысқа баяндау керек. Нені бөлесіз?","Summarize close results for the CFO. Focus on?"),
+      [SO("Ключевые отклонения, остатки средств и меры контроля","Негізгі ауытқулар, қалдықтар және бақылау шаралары","Key variances, liquidity, and control actions","Чёткая управленческая подача","Нақты басқару есебі","Decision-ready",2,3),
+       SO("Сырую выгрузку на 40 страниц","40 беттік өңделмеген кесте","40-page raw dump","Перегружает отчёт","Есепті ауырлатады","Hard to read",3,1),
+       SO("Только похвалу без рисков","Тәуекелсіз мақтау","Praise only","Слепое пятно","Соқыр аймақ","Biased",3,1),
+       SO("Перенести доклад без причины","Себепсіз кейінге қалдыру","Delay without reason","Срыв регламента","Регламент бұзылады","Unreliable",4,0)])
+  ]},
+ {id:"law",demand:"medium",cat:["soc","hist","lang"],
+  n:L("Юрист / Специалист по комплаенсу","Заңгер / Комплаенс-маман","Legal & Compliance Specialist"),
+  d:L("Сопровождает договоры, проверяет соответствие законам и регламентам, защищает интересы организации и граждан.","Шарттарды сүйемелдейді, заң мен регламентке сәйкестігін тексереді, мүддені қорғайды.","Reviews contracts, verifies regulatory compliance, mitigates legal risk, and advises leadership."),
+  why:L("Формирует структурное мышление, навыки переговоров и востребован в бизнесе, госсекторе и международных структурах.","Жүйелі ойлау мен келіссөз дағдысын қалыптастырады; бизнес пен мемсекторда қажет.","Builds structured reasoning and negotiation skills across business, public, and global sectors."),
+  routine:L("Правовая экспертиза договоров, подготовка заключений, мониторинг изменений законодательства, переговоры.","Шарттарға құқықтық сараптама, қорытынды жазу, заң өзгерістерін бақылау, келіссөз.","Contract redlining, compliance checks, regulatory tracking, and stakeholder negotiations."),
+  exams:L("Всемирная история, Основы права / Человек и общество, Язык","Дүниежүзі тарихы, Құқық негіздері, Тіл","World History, Law / Social Studies, Language"),
+  kzUni:["КазГЮУ / Maqsut Narikbayev University","КазНУ им. аль-Фараби","Университет КАЗГЮУ / ЕНУ","Карагандинский университет им. Букетова"],
+  abroadUni:["University of Leiden (Нидерланды)","King's College London (Великобритания)","University of Melbourne (Австралия)","Sciences Po (Франция)"],
+  cities:L("Астана, Алматы, Шымкент, Актобе","Астана, Алматы, Шымкент, Ақтөбе","Astana, Almaty, Shymkent, Aktobe"),
+  planB:L("Специалист по закупкам, GR-координатор, Корпоративный секретарь","Сатып алу маманы, GR-үйлестіруші, Корпоративтік хатшы","Procurement Lead, GR Coordinator, Corporate Secretary"),
+  sim:[
+   SI(L("Утро: рискованный пункт договора","Таң: шарттағы қауіпті тармақ","Morning: Risky Clause"),
+      L("В контракте обнаружена несоразмерная неустойка. Ваши действия?","Келісімшартта сәйкессіз айыппұл табылды. Не істейсіз?","You spot an asymmetric penalty clause. Next step?"),
+      [SO("Подготовить правки, обосновать риск и предложить компромисс","Түзету дайындап, тәуекелді негіздеп, ымыра ұсыну","Draft redlines, explain exposure, and propose balanced terms","Защищает компанию","Компанияны қорғайды","Protective",2,3),
+       SO("Подписать без замечаний ради сделки","Мәміле үшін ескертусіз қол қою","Sign as-is to close fast","Высокий правовой риск","Құқықтық қауіп","High exposure",4,0),
+       SO("Заблокировать сделку навсегда","Мәмілені біржола тоқтату","Block deal indefinitely","Потеря бизнеса","Бизнес мүмкіндігі кетеді","Over-blocking",3,1),
+       SO("Изменить текст после подписания","Қол қойған соң өзгерту","Alter after signing","Нарушение закона","Заң бұзушылығы","Unlawful",5,0)]),
+   SI(L("День: запрос регулятора","Күн: реттеуші сұрауы","Afternoon: Regulator Inquiry"),
+      L("Пришёл официальный запрос с коротким сроком ответа. Что делаете?","Қысқа мерзімді ресми сұрау келді. Әрекетіңіз?","A short-deadline regulator notice arrives. Action?"),
+      [SO("Собрать факты с профильными отделами и отправить точный ответ","Бөлімдермен фактілер жинап, нақты жауап жіберу","Coordinate facts across teams and file accurate response","Дисциплина и точность","Тәртіп пен дәлдік","Audit-ready",3,3),
+       SO("Проигнорировать письмо","Хатты елемеу","Ignore the notice","Штрафы и санкции","Айыппұл мен санкция","Sanctions risk",5,0),
+       SO("Отправить непроверенный черновик","Тексерілмеген жоба жіберу","Send unverified draft","Риск искажения","Бұрмалау қаупі","Accuracy risk",4,1),
+       SO("Передать стажёру без контроля","Бақылаусыз тағылымгерге беру","Delegate unsupervised","Недостаток контроля","Бақылау жоқ","Oversight gap",4,1)]),
+   SI(L("Вечер: инструктаж команды","Кеш: командаға нұсқаулық","Evening: Policy Briefing"),
+      L("Нужно донести новые правила обработки данных. Как подадите?","Деректерді өңдеу ережесін түсіндіру керек. Қалай жеткізесіз?","Brief staff on new data rules. Approach?"),
+      [SO("Короткий чек-лист с примерами из практики","Тәжірибе мысалдары бар қысқа чек-лист","Concise checklist with real examples","Понятно всем","Бәріне түсінікті","Actionable",2,3),
+       SO("Переслать 80 страниц закона без пояснений","Түсініксіз 80 бет заң жіберу","Forward 80-page statute","Никто не прочитает","Ешкім оқымайды","Ineffective",3,1),
+       SO("Ограничиться угрозой штрафов","Тек айыппұлмен қорқыту","Threaten fines only","Сопротивление","Қарсылық тудырады","Defensive",3,1),
+       SO("Провести без фиксации вопросов","Сұрақтарды тіркемей өткізу","Skip Q&A logging","Неясности","Түсініксіздік","Unclear",2,2)])
+  ]},
+ {id:"log",demand:"growing",cat:["geo","math","econ"],
+  n:L("Логист / Специалист по цепям поставок","Логист / Жеткізу тізбегі маманы","Logistics & Supply Chain Specialist"),
+  d:L("Планирует маршруты, склады, таможенное оформление и доставку грузов в срок и с оптимальными затратами.","Маршруттарды, қоймаларды, кедендік рәсімдеуді және жүк жеткізуді жоспарлайды.","Coordinates routing, warehousing, customs, and resilient delivery at optimal cost."),
+  why:L("Критически важен для транзитного потенциала Казахстана, торговли и производства.","Қазақстанның транзиттік әлеуеті, сауда және өндіріс үшін өте маңызды.","Vital to Kazakhstan's transit corridors, commerce, and industrial supply chains."),
+  routine:L("Расчёт маршрутов, работа с перевозчиками, контроль остатков, сверка документов и прогнозирование задержек.","Маршрут есебі, тасымалдаушылармен жұмыс, қалдықты бақылау, кідірісті болжау.","Route planning, carrier coordination, inventory tracking, customs docs, and delay mitigation."),
+  exams:L("География, Математика, Иностранный язык / Информатика","География, Математика, Шет тілі / Информатика","Geography, Mathematics, Foreign Language / IT"),
+  kzUni:["КазАТК им. М. Тынышпаева","Университет Нархоз","Satbayev University","Академия логистики и транспорта"],
+  abroadUni:["Kühne Logistics University (Германия)","MIT CTL (США — курсы/магистратура)","Rotterdam School of Management","TU Berlin"],
+  cities:L("Астана, Алматы, Актау, Атырау, Шымкент","Астана, Алматы, Ақтау, Атырау, Шымкент","Astana, Almaty, Aktau, Atyrau, Shymkent"),
+  planB:L("Специалист по закупкам, Операционный менеджер, Таможенный декларант","Сатып алу маманы, Операциялық менеджер, Декларант","Procurement Specialist, Operations Manager, Customs Specialist"),
+  sim:[
+   SI(L("Утро: пробка на границе","Таң: шекарадағы кідіріс","Morning: Border Delay"),
+      L("Фура с товаром задерживается на 24 часа. Ваши действия?","Жүк көлігі 24 сағатқа кешігеді. Әрекетіңіз?","A freight truck faces a 24-hour border delay. Next step?"),
+      [SO("Пересчитать график, предупредить клиента и предложить резерв","Кестені қайта есептеп, клиентті ескертіп, балама ұсыну","Recalculate ETA, notify client, and offer backup option","Управляет ожиданиями","Күтуді басқарады","Proactive",2,3),
+       SO("Скрывать задержку до срыва поставки","Жеткізу үзілгенше жасыру","Hide delay until missed","Потеря клиента","Клиент жоғалады","Damages trust",4,0),
+       SO("Отправить груз в обход правил","Ережені айналып өтіп жіберу","Bypass regulations","Конфискация и штраф","Тәркілеу мен айыппұл","Legal risk",5,0),
+       SO("Отменить весь контракт","Келісімшартты тоқтату","Cancel contract","Избыточно","Артық қадам","Overreaction",4,1)]),
+   SI(L("День: переполненный склад","Күн: толған қойма","Afternoon: Warehouse Surge"),
+      L("Пришла внеплановая партия, мест не хватает. Что делаете?","Жоспардан тыс партия келді, орын жетпейді. Не істейсіз?","An unscheduled shipment arrives at full capacity. Move?"),
+      [SO("Задействовать кросс-докинг и временно перераспределить зоны","Кросс-докинг қолданып, аймақтарды қайта бөлу","Use cross-docking and reallocate staging zones","Сохраняет оборот","Айналымды сақтайды","Operational",3,3),
+       SO("Оставить груз под дождём","Жүкті жаңбыр астында қалдыру","Leave cargo exposed","Порча товара","Тауар бүлінеді","Cargo loss",5,0),
+       SO("Остановить приём всех машин","Барлық көлікті тоқтату","Halt all receiving","Коллапс очереди","Кезек кептелісі","Bottleneck",4,1),
+       SO("Смешать партии без маркировки","Таңбасыз араластыру","Mix unlabeled lots","Сбой учёта","Есеп бұзылады","Inventory error",4,0)]),
+   SI(L("Вечер: рост тарифов","Кеш: тарифтердің өсуі","Evening: Rate Spike"),
+      L("Перевозчик поднял ставку на 20%. Ваши действия?","Тасымалдаушы ставканы 20%-ға көтерді. Әрекетіңіз?","Carrier raises rates by 20%. What do you do?"),
+      [SO("Запросить тендер у 3 партнёров и консолидировать грузы","3 серіктестен тендер сұрап, жүкті біріктіру","Benchmark 3 carriers and consolidate shipments","Снижает затраты","Шығынды азайтады","Cost-smart",2,3),
+       SO("Принять любую цену без торгов","Саудасыз кез келген бағаға келу","Accept blindly","Перерасход","Артық шығын","Margin hit",3,1),
+       SO("Сорвать поставку","Жеткізуді үзу","Abort delivery","Штрафные санкции","Айыппұл","Penalty risk",4,0),
+       SO("Работать без договора","Шартсыз жұмыс істеу","Operate off-contract","Юридический риск","Құқықтық қауіп","Unprotected",4,0)])
+  ]},
+ {id:"edu_p",demand:"growing",cat:["lang","lit","soc"],
+  n:L("Педагог / Методист STEM и языков","STEM және тілдер педагогы / Әдіскер","STEM & Language Educator / Designer"),
+  d:L("Разрабатывает программы обучения, объясняет сложные темы простым языком и готовит учеников к олимпиадам и вузам.","Оқу бағдарламаларын жасайды, күрделі тақырыпты түсіндіреді, олимпиада мен ЖОО-ға дайындайды.","Designs curricula, clarifies complex topics, and mentors students for exams and competitions."),
+  why:L("Актуален в лицеях, EdTech-платформах, языковых центрах и международных школах.","Лицейлерде, EdTech-платформаларда және халықаралық мектептерде сұранысқа ие.","In demand across lyceums, EdTech platforms, and international schools."),
+  routine:L("Подготовка материалов, разбор ошибок, проверка работ, наставничество и обновление учебных модулей.","Материал дайындау, қате талдау, тәлімгерлік, оқу модульдерін жаңарту.","Lesson planning, feedback reviews, mentoring, and curriculum updates."),
+  exams:L("Иностранный язык / Математика, Литература / Информатика","Шет тілі / Математика, Әдебиет / Информатика","Foreign Language / Math, Literature / CS"),
+  kzUni:["КазНПУ им. Абая","Назарбаев Университет (GSE)","ЕНУ им. Л. Н. Гумилёва","АРУ им. К. Жубанова"],
+  abroadUni:["University College London (Великобритания)","University of Helsinki (Финляндия)","University of Toronto (Канада)","KU Leuven (Бельгия)"],
+  cities:L("Астана, Алматы, Актобе, Шымкент","Астана, Алматы, Ақтөбе, Шымкент","Astana, Almaty, Aktobe, Shymkent"),
+  planB:L("Методист EdTech, Координатор программ, Технический писатель","EdTech әдіскері, Бағдарлама үйлестірушісі","Instructional Designer, Program Coordinator, Tech Writer"),
+  sim:[
+   SI(L("Утро: разный уровень группы","Таң: топтағы әртүрлі деңгей","Morning: Mixed Skill Level"),
+      L("Часть учеников уже решила задачу, другие застряли. Что делаете?","Бір бөлігі шешті, екіншісі тоқтап тұр. Әрекетіңіз?","Half the class finishes early; others stall. Action?"),
+      [SO("Дать базовую подсказку отстающим и углублённый кейс остальным","Қалғандарға бағыт, үлгергендерге терең кейс беру","Provide scaffolded hints and extension tasks","Вовлекает всех","Бәрін тартады","Inclusive",2,3),
+       SO("Идти дальше по теме без разбора","Талдаусыз әрі қарай өту","Push ahead regardless","Отставание группы","Топ артта қалады","Leaves gaps",4,0),
+       SO("Остановить урок на 20 минут","20 минут тоқтату","Pause class 20 min","Теряется темп","Қарқын түседі","Slows flow",3,1),
+       SO("Поставить всем низкие оценки","Бәріне төмен баға қою","Grade everyone low","Демотивация","Уәж түседі","Demotivating",4,0)]),
+   SI(L("День: спорная апелляция","Күн: даулы апелляция","Afternoon: Grade Appeal"),
+      L("Ученик просит пересмотреть балл без аргументов. Как реагируете?","Оқушы дәлелсіз балды қайта қарауды сұрайды. Әрекетіңіз?","A student requests a regrade with no argument. Response?"),
+      [SO("Разобрать критерии по рубрике и показать конкретные шаги","Рубрика бойынша өлшемді талдап, қадамды көрсету","Walk through the rubric together with clear next steps","Справедливо и прозрачно","Әділ әрі ашық","Fair & clear",2,3),
+       SO("Поднять балл из-за давления","Қысыммен балл қосу","Raise score under pressure","Нарушение правил","Ереже бұзылады","Unfair",3,1),
+       SO("Отказать без объяснений","Түсіндірмесіз бас тарту","Reject abruptly","Обида и недоверие","Реніш тудырады","Defensive",3,1),
+       SO("Переложить на завуча без проверки","Тексермей меңгерушіге беру","Escalate with no check","Слабая позиция","Әлсіз ұстаным","Unprepared",3,1)]),
+   SI(L("Вечер: обновление курса","Кеш: курсты жаңарту","Evening: Syllabus Refresh"),
+      L("Тема стала сложнее для восприятия. Ваши действия?","Тақырып күрделеніп кетті. Не істейсіз?","A unit feels overly dense. Next move?"),
+      [SO("Разбить на короткие модули и добавить практику","Қысқа модульдерге бөліп, тәжірибе қосу","Split into short modules with worked examples","Повышает усвоение","Меңгеруді арттырады","Effective",2,3),
+       SO("Оставить как есть","Сол күйінде қалдыру","Leave unchanged","Сложность сохранится","Қиындық қалады","Stagnant",3,1),
+       SO("Убрать всю теорию","Теорияны мүлде алу","Drop theory entirely","Потеря глубины","Тереңдік кеміді","Shallow",3,1),
+       SO("Добавить ещё 50 слайдов","50 слайд қосу","Add 50 more slides","Перегруз","Шамадан тыс жүк","Overloaded",4,0)])
+  ]},
+ {id:"bio",demand:"growing",cat:["chem","bio","phys"],
+  n:L("Биотехнолог / Инженер-эколог","Биотехнолог / Эколог-инженер","Biotechnologist & Environmental Engineer"),
+  d:L("Работает с лабораториями, качеством воды и почвы, биоматериалами и устойчивыми технологиями производства.","Зертхана, су мен топырақ сапасы, биоматериалдар және таза өндіріс технологияларымен жұмыс істейді.","Works on lab diagnostics, environmental monitoring, biomaterials, and sustainable industrial processes."),
+  why:L("Соединяет науку, практику и растущий запрос на экологическую безопасность и агротехнологии.","Ғылымды, тәжірибені және экологиялық қауіпсіздік сұранысын біріктіреді.","Blends lab science with growing demand in environmental safety and agri-tech."),
+  routine:L("Пробоподготовка, анализы, ведение протоколов, калибровка приборов и отчёты по нормативам.","Сынама дайындау, талдау, хаттама жүргізу, құрал калибрлеу, есептер.","Sample prep, assays, protocol logging, instrument calibration, and compliance reports."),
+  exams:L("Биология, Химия, Математика / География","Биология, Химия, Математика / География","Biology, Chemistry, Mathematics / Geography"),
+  kzUni:["КазНУ им. аль-Фараби","Назарбаев Университет","Карагандинский университет им. Букетова","ЗКТУ / АРУ"],
+  abroadUni:["Wageningen University (Нидерланды)","ETH Zurich (Швейцария)","TU Denmark (Дания)","UC Davis (США)"],
+  cities:L("Алматы, Астана, Атырау, Усть-Каменогорск","Алматы, Астана, Атырау, Өскемен","Almaty, Astana, Atyrau, Oskemen"),
+  planB:L("Специалист по контролю качества, Лаборант-исследователь, Эко-аудитор","Сапаны бақылау маманы, Зерттеуші-лаборант, Эко-аудитор","QA Chemist, Lab Analyst, Sustainability Auditor"),
+  sim:[
+   SI(L("Утро: аномальный образец","Таң: күмәнді сынама","Morning: Outlier Sample"),
+      L("Контрольная проба дала резкий скачок показателя. Ваши действия?","Бақылау сынамасы күрт ауытқу көрсетті. Не істейсіз?","A control sample spikes unexpectedly. First step?"),
+      [SO("Проверить калибровку и повторить анализ по протоколу","Калибрлеуді тексеріп, хаттама бойынша қайталау","Verify calibration and re-run per protocol","Научная точность","Ғылыми дәлдік","Rigorous",2,3),
+       SO("Удалить выброс без проверки","Тексермей өшіру","Drop outlier silently","Риск подлога","Бұрмалау қаупі","Data bias",5,0),
+       SO("Опубликовать отчёт сразу","Дереу есеп беру","Report immediately","Неподтверждённый вывод","Расталмаған қорытынды","Premature",4,0),
+       SO("Заменить реактив на просроченный","Мерзімі өткен реактив қолдану","Use expired reagent","Искажение теста","Тест бұзылады","Invalid run",5,0)]),
+   SI(L("День: нехватка ёмкостей","Күн: ыдыс тапшылығы","Afternoon: Supply Shortage"),
+      L("Закончились стерильные пробирки для серии тестов. Что делаете?","Тест сериясына стерильді пробирка бітті. Әрекетіңіз?","Sterile vials run out mid-batch. Next step?"),
+      [SO("Приостановить серию и запросить закупку у снабжения","Серияны тоқтатып, жабдықтау бөлімінен сұрау","Pause batch and request certified supply","Сохраняет чистоту","Тазалықты сақтайды","Compliant",2,3),
+       SO("Использовать немытую тару","Жуылмаған ыдыс қолдану","Reuse unwashed vials","Загрязнение проб","Сынама ластанады","Contamination",5,0),
+       SO("Сократить число повторов","Қайталауды азайту","Cut replicates","Потеря точности","Дәлдік төмендейді","Lower power",4,1),
+       SO("Скрыть нехватку в журнале","Журналда жасыру","Conceal shortage","Нарушение учёта","Есеп бұзылады","Audit risk",4,0)]),
+   SI(L("Вечер: аудит нормативов","Кеш: норматив аудиті","Evening: Compliance Review"),
+      L("Нужно сверить показатели с обновлённым стандартом. Ваши действия?","Көрсеткішті жаңа стандартпен салыстыру керек. Не істейсіз?","Reconcile results against updated limits. Action?"),
+      [SO("Зафиксировать отклонения и подготовить план корректировок","Ауытқуды тіркеп, түзету жоспарын жасау","Log variances and prepare corrective actions","Готовность к проверке","Тексеруге дайын","Audit-ready",2,3),
+       SO("Округлить данные в нужную сторону","Деректі ыңғайлы жаққа дөңгелектеу","Round favorably","Недопустимо","Жол берілмейді","Misreporting",5,0),
+       SO("Отложить сверку","Кейінге қалдыру","Defer review","Просрочка","Мерзім өтеді","Overdue",3,1),
+       SO("Сдать без подписей","Қолсыз тапсыру","Submit unsigned","Неполный пакет","Толық емес","Incomplete",3,1)])
+  ]},
+ {id:"mkt",demand:"growing",cat:["econ","lit","lang"],
+  n:L("Маркетолог-аналитик / Менеджер проектов","Маркетолог-талдаушы / Жоба менеджері","Marketing Analyst & Project Manager"),
+  d:L("Исследует рынок, запускает кампании и продукты, координирует команды и оценивает окупаемость продвижения.","Нарықты зерттейді, жоба іске қосады, команданы үйлестіреді және тиімділікті бағалайды.","Researches markets, coordinates cross-functional launches, and measures campaign ROI."),
+  why:L("Сочетает аналитику, коммуникации и управление сроками; подходит для стартапов, ритейла и сервисов.","Талдауды, байланысты және мерзімді басқаруды біріктіреді; стартап пен бизнеске сай.","Blends analytics, communication, and execution across retail, media, and tech."),
+  routine:L("Анализ аудитории, брифинг команд, контроль бюджета кампаний, A/B-тесты и отчёты по конверсиям.","Аудитория талдауы, брифинг, бюджет бақылауы, A/B-тест, конверсия есебі.","Audience research, briefs, budget pacing, A/B tests, and ROI reporting."),
+  exams:L("Иностранный язык / Математика, География / Информатика","Шет тілі / Математика, География / Информатика","Foreign Language / Math, Geography / CS"),
+  kzUni:["Университет Нархоз","КИМЭП","МУИТ","КазНУ им. аль-Фараби"],
+  abroadUni:["ESSEC Business School (Франция)","University of Amsterdam (Нидерланды)","NYU Stern (США — программы)","BI Norwegian Business School"],
+  cities:L("Алматы, Астана, Шымкент, Актобе","Алматы, Астана, Шымкент, Ақтөбе","Almaty, Astana, Shymkent, Aktobe"),
+  planB:L("Бизнес-аналитик, Специалист по коммуникациям, Аккаунт-менеджер","Бизнес-талдаушы, Коммуникация маманы","Business Analyst, Communications Lead, Account Manager"),
+  sim:[
+   SI(L("Утро: падение конверсии","Таң: конверсияның түсуі","Morning: Conversion Drop"),
+      L("Реклама перестала приводить заявки. Ваш первый шаг?","Жарнама өтінім әкелмей қалды. Алғашқы қадам?","Ad conversions drop sharply. First move?"),
+      [SO("Проверить воронку по этапам, сегменты и посадочную страницу","Воронканы, сегменттерді және бетті тексеру","Audit funnel steps, segments, and landing page","Факты вместо догадок","Болжамсыз нақты дерек","Data-driven",2,3),
+       SO("Удвоить бюджет вслепую","Бюджетті соқыр екі еселеу","Double spend blindly","Слив бюджета","Бюджет кетеді","Wastes budget",5,0),
+       SO("Отключить все каналы сразу","Барлық арнаны өшіру","Kill all channels","Потеря охвата","Қамту жоғалады","Over-cut",3,1),
+       SO("Обвинить отдел продаж","Сату бөлімін кінәлау","Blame sales immediately","Конфликт","Шиеленіс","Siloed",4,0)]),
+   SI(L("День: спорный креатив","Күн: даулы креатив","Afternoon: Claim Check"),
+      L("Дизайнер предлагает громкое обещание без доказательств. Что делаете?","Дизайнер дәлелсіз уәде ұсынады. Не істейсіз?","Creative pitches an unverified claim. Action?"),
+      [SO("Сверить с фактами и правилами рекламы, заменить формулировку","Фактімен салыстырып, мәтінді нақтылау","Verify against facts and compliance, refine copy","Защита репутации","Беделді сақтайды","Credible",2,3),
+       SO("Запустить как есть","Сол күйінде жіберу","Ship as-is","Риск жалоб","Шағым қаупі","Reputation risk",4,0),
+       SO("Отменить всю кампанию","Науқанды тоқтату","Scrap campaign","Потеря сроков","Мерзім өтеді","Delayed",3,1),
+       SO("Скрыть условия мелким шрифтом","Майда шрифтпен жасыру","Hide terms in fine print","Недоверие","Сенімсіздік","Deceptive",4,0)]),
+   SI(L("Вечер: отчёт по ROI","Кеш: ROI есебі","Evening: ROI Review"),
+      L("Канал окупился только в одном городе. Как распределите бюджет?","Арна бір қалада ғана ақталды. Бюджетті қалай бөлесіз?","Channel hits ROI in one city only. Next allocation?"),
+      [SO("Перераспределить средства в прибыльный регион и протестировать гипотезу","Пайдалы өңірге бөліп, гипотеза тексеру","Shift budget to profitable city and test next","Эффективный рост","Тиімді өсу","Capital-smart",2,3),
+       SO("Продолжать лить бюджет в убыток","Зиянға қарамастан жалғастыру","Keep funding losses","Прямой убыток","Тікелей шығын","Inefficient",4,0),
+       SO("Закрыть проект","Жобаны жабу","Shut down project","Слишком рано","Тым ерте","Premature",3,1),
+       SO("Скрыть цифры по городам","Қалалар бойынша санды жасыру","Hide city breakdown","Непрозрачность","Ашық емес","Opaque",3,0)])
+  ]}
+];
+
+const CITY_MAP={
+ astana:["астана","astana","нур-султан"],almaty:["алматы","almaty"],shymkent:["шымкент","shymkent"],
+ aktobe:["актобе","ақтөбе","aktobe"],atyrau:["атырау","atyrau"],karaganda:["караганда","қарағанды","karaganda"],
+ aktau:["актау","ақтау","aktau"],pavlodar:["павлодар","pavlodar"],oskemen:["усть-каменогорск","өскемен","oskemen"],
+ semey:["семей","semey"],abroad:["за границей","шетелде","abroad","европа","сша","азия","europe","usa","germany"]
+};
+
+const scoreProfessions=(ans,freeText,freeCity,excluded)=>{
+ const s=ans.s||[],a=ans.a||[],h=ans.h||[],focus=ans.focus||[],sched=ans.sched||[],
+       resp=ans.resp||[],edu=ans.edu||[],cities=ans.city||[],reloc=ans.reloc||[],
+       loc=ans.work_loc||[],goal=ans.goal||[],anti=ans.anti||[];
+ const ft=(freeText||"").toLowerCase(),fc=(freeCity||"").toLowerCase();
+ const cityTokens=[...cities,...Object.entries(CITY_MAP).filter(([,v])=>v.some(k=>fc.includes(k))).map(([k])=>k)];
+ const list=PROFESSIONS.filter(p=>!excluded.includes(p.id));
+ return list.map(p=>{
+  let raw=20,envS=55,goalS=55,condS=60;
+  const sHit=p.cat.filter(c=>s.includes(c)).length;
+  if(sHit){raw+=sHit*16;envS+=sHit*8;}
+  if(p.id==="se"&&(a.includes("program")||a.includes("analyze")||h.includes("coding_h"))){raw+=18;goalS+=10;}
+  if(p.id==="eng"&&(a.includes("build")||a.includes("repair")||h.includes("robotics_h")||h.includes("auto_h"))){raw+=18;envS+=10;}
+  if(p.id==="med"&&(a.includes("treat")||a.includes("research")||focus.includes("nature"))){raw+=18;goalS+=10;}
+  if(p.id==="fin"&&(a.includes("finance")||a.includes("analyze")||focus.includes("finance_f"))){raw+=18;goalS+=10;}
+  if(p.id==="law"&&(a.includes("legal")||focus.includes("docs")||h.includes("debate_h"))){raw+=18;envS+=8;}
+  if(p.id==="log"&&(focus.includes("physical")||sched.includes("field")||reloc.includes("trips_ok"))){raw+=16;envS+=10;}
+  if(p.id==="edu_p"&&(a.includes("teach")||h.includes("volunteer")||focus.includes("people"))){raw+=18;goalS+=12;}
+  if(p.id==="bio"&&(a.includes("research")||a.includes("nature_act")||h.includes("animals_h"))){raw+=16;envS+=10;}
+  if(p.id==="mkt"&&(a.includes("negotiate")||a.includes("create")||h.includes("photo_vid"))){raw+=16;goalS+=10;}
+  if(p.demand==="high"){raw+=8;goalS+=6;}else if(p.demand==="growing"){raw+=6;goalS+=5;}
+  if(sched.includes("remote")&&p.id==="se"){raw+=8;condS+=12;}
+  if(sched.includes("shift")&&(p.id==="eng"||p.id==="log")){raw+=8;condS+=10;}
+  if(edu.includes("med6")&&p.id==="med"){raw+=12;condS+=10;}
+  if(edu.includes("abroad_edu")||loc.includes("abroad_main")||cities.includes("abroad")){raw+=p.abroadUni.length?8:0;goalS+=6;}
+  if(cityTokens.some(c=>p.cities.ru.toLowerCase().includes(c))){raw+=6;envS+=6;}
+  if(anti.includes("paper")&&(p.id==="law"||p.id==="fin")){raw-=10;condS-=18;}
+  if(anti.includes("night_shifts")&&(p.id==="med"||p.id==="eng")){raw-=8;condS-=14;}
+  if(anti.includes("talk_heavy")&&(p.id==="mkt"||p.id==="edu_p")){raw-=7;condS-=12;}
+  if(resp.includes("lead")&&(p.id==="mkt"||p.id==="eng"||p.id==="law")){raw+=5;goalS+=5;}
+  if(goal.includes("income")&&(p.id==="se"||p.id==="fin"||p.id==="eng")){raw+=6;goalS+=8;}
+  if(ft&&(ft.includes(p.n.ru.toLowerCase().split(" ")[0])||p.cat.some(c=>ft.includes(c)))){raw+=7;}
+  const pct=Math.max(42,Math.min(97,Math.round(raw)));
+  const clamp=v=>Math.max(15,Math.min(98,Math.round(v)));
+  const sub=[clamp(envS),clamp(goalS),clamp(condS)];
+  const avg=Math.round((sub[0]+sub[1]+sub[2])/3);
+  const tier=avg>=72?0:avg>=52?1:2;
+  const risks=[];
+  if(anti.includes("paper")&&(p.id==="law"||p.id==="fin"))risks.push("paper");
+  if(anti.includes("night_shifts")&&(p.id==="med"||p.id==="eng"))risks.push("night_shifts");
+  if(anti.includes("talk_heavy")&&(p.id==="mkt"||p.id==="edu_p"))risks.push("talk_heavy");
+  return {...p,pct,sub,tier,risks,matchedCity:freeCity||cities.join(", ")};
+ }).sort((a,b)=>b.pct-a.pct);
+};
+
+const SimModal=({prof,lang,onClose,onVote})=>{
+ const u=UI[lang];
+ const [idx,setIdx]=useState(0);
+ const [picks,setPicks]=useState([]);
+ const [done,setDone]=useState(false);
+ const stage=prof.sim[idx];
+ const cur=picks[idx];
+ const choose=o=>{if(cur)return;setPicks(p=>[...p,o]);};
+ const stress=Math.min(100,20+picks.reduce((a,b)=>a+b.st*10,0));
+ const engage=Math.min(100,25+picks.reduce((a,b)=>a+b.en*14,0));
+ return html`<div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6" onClick=${onClose}>
+  <div className="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto p-5 sm:p-7 shadow-2xl border border-indigo-100 fi" onClick=${e=>e.stopPropagation()}>
+   <div className="flex items-start justify-between gap-3 pb-4 border-b border-slate-100">
+    <div>
+     <span className="inline-block px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700">${u.simBadge}</span>
+     <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1.5">${t(prof.n,lang)}</h3>
+    </div>
+    <button onClick=${onClose} className="p-2 rounded-xl text-slate-500 hover:bg-slate-100"><${Ic} n="x"/></button>
+   </div>
+   <div className="grid grid-cols-2 gap-3 my-4">
+    <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200/70">
+     <div className="flex justify-between text-xs font-semibold text-slate-600 mb-1"><span>${u.simStress}</span><span>${stress}%</span></div>
+     <div className="h-2 rounded-full bg-slate-200 overflow-hidden"><div className="h-full bg-amber-500 transition-all" style=${{width:stress+"%"}}/></div>
+    </div>
+    <div className="p-3 rounded-2xl bg-indigo-50/70 border border-indigo-100">
+     <div className="flex justify-between text-xs font-semibold text-indigo-800 mb-1"><span>${u.simEngage}</span><span>${engage}%</span></div>
+     <div className="h-2 rounded-full bg-indigo-100 overflow-hidden"><div className="h-full bg-indigo-600 transition-all" style=${{width:engage+"%"}}/></div>
+    </div>
+   </div>
+   ${!done?html`<div>
+     <div className="text-xs font-bold uppercase tracking-wider text-indigo-600">${u.simStage} ${idx+1} ${u.of} ${prof.sim.length} · ${t(stage.t,lang)}</div>
+     <p className="text-base sm:text-lg font-bold text-slate-900 mt-1 mb-4">${t(stage.q,lang)}</p>
+     <div className="space-y-2.5">
+      ${stage.o.map((o,i)=>{
+       const picked=cur===o;
+       const cls=cur?(picked?(o.en>=2?"border-emerald-500 bg-emerald-50/70":"border-amber-400 bg-amber-50/70"):"border-slate-200 opacity-60"):"border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40";
+       return html`<button key=${i} onClick=${()=>choose(o)} className=${"w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 transition "+cls}>
+        <div className="flex items-start gap-3">
+         <span className="w-7 h-7 rounded-lg bg-indigo-700 text-white text-xs font-bold flex items-center justify-center shrink-0">${String.fromCharCode(65+i)}</span>
+         <div className="flex-1">
+          <div className="font-semibold text-slate-900 text-sm sm:text-base">${t(o.t,lang)}</div>
+          ${cur&&html`<div className="mt-1.5 text-xs sm:text-sm text-slate-600">${t(o.fb,lang)}</div>`}
+         </div>
+        </div>
+       </button>`;
+      })}
+     </div>
+     ${cur&&html`<div className="mt-5 flex justify-end">
+      <button onClick=${()=>idx+1<prof.sim.length?setIdx(idx+1):setDone(true)} className="hero-btn text-white font-semibold px-5 py-2.5 rounded-xl inline-flex items-center gap-2">
+       ${idx+1<prof.sim.length?u.simNext:u.simSummaryBtn}<${Ic} n="arr" c="w-4 h-4"/>
+      </button>
+     </div>`}
+    </div>`:html`<div className="p-5 rounded-2xl bg-indigo-50/70 border border-indigo-100 space-y-3">
+     <h4 className="text-xl font-extrabold text-slate-900">${u.simDoneTitle}</h4>
+     <p className="text-slate-700 text-sm sm:text-base">${engage>=65&&stress<=60?u.simGood:stress>=70?u.simBad:u.simMid}</p>
+     <div className="flex flex-col sm:flex-row gap-2.5 pt-2">
+      <button onClick=${()=>onVote(prof.id,"yes")} className="flex-1 py-3 px-4 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white font-semibold text-sm">${u.simYes}</button>
+      <button onClick=${()=>onVote(prof.id,"no")} className="flex-1 py-3 px-4 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 font-semibold text-sm">${u.simNo}</button>
+     </div>
+     <button onClick=${onClose} className="w-full py-2 text-xs font-semibold text-slate-500 hover:text-slate-800">${u.simClose}</button>
+    </div>`}
+  </div>
+ </div>`;
+};
+
+const App=()=>{
+ const [lang,setLang]=useState(()=>{try{return localStorage.getItem("profi_lang")||"ru";}catch{return "ru";}});
+ const [view,setView]=useState("hero");
+ const [step,setStep]=useState(0);
+ const [ans,setAns]=useState({});
+ const [free,setFree]=useState({});
+ const [freeCity,setFreeCity]=useState("");
+ const [excluded,setExcluded]=useState([]);
+ const [boosted,setBoosted]=useState([]);
+ const [simProf,setSimProf]=useState(null);
+ const [showJson,setShowJson]=useState(false);
+ const u=UI[lang];
+
+ useEffect(()=>{document.documentElement.lang=lang==="kz"?"kk":lang;try{localStorage.setItem("profi_lang",lang);}catch{}},[lang]);
+ useEffect(()=>{if(view!=="loading")return;const id=setTimeout(()=>setView("results"),1400);return()=>clearTimeout(id);},[view]);
+
+ const curStep=STEPS[step];
+ const picked=ans[curStep?.k]||[];
+ const toggleOpt=key=>{
+  const k=curStep.k;
+  setAns(prev=>{
+   const cur=prev[k]||[];
+   if(cur.includes(key))return{...prev,[k]:cur.filter(x=>x!==key)};
+   if(cur.length>=curStep.m)return prev;
+   return{...prev,[k]:[...cur,key]};
+  });
+ };
+ const voteSim=(id,v)=>{
+  if(v==="no")setExcluded(e=>e.includes(id)?e:[...e,id]);
+  if(v==="yes")setBoosted(b=>b.includes(id)?b:[...b,id]);
+  setSimProf(null);
+ };
+
+ const ranked=scoreProfessions(ans,Object.values(free).join(" "),freeCity,excluded)
+  .map(p=>boosted.includes(p.id)?{...p,pct:Math.min(99,p.pct+5)}:p)
+  .sort((a,b)=>b.pct-a.pct);
+ const top5=ranked.slice(0,5);
+ const planB=ranked.slice(5,8);
+
+ return html`<div className="min-h-screen flex flex-col">
+  <${Header} lang=${lang} setLang=${setLang}/>
+  <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-7 sm:py-11">
+   ${view==="hero"&&html`<section className="fi space-y-8">
+    <div className="card-soft rounded-3xl p-6 sm:p-10 text-center relative overflow-hidden">
+     <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700 text-xs sm:text-sm font-bold mb-4">
+      <${Ic} n="sp" c="w-4 h-4"/>Infomatrix Asia · PROFI
+     </div>
+     <div className="flex justify-center mb-4 float"><${Logo} size=${66}/></div>
+     <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900">
+      ${u.h1a}<span className="text-indigo-700">${u.h1b}</span>${u.h1c}
+     </h1>
+     <p className="mt-3 text-base sm:text-xl font-semibold text-indigo-700">${u.sub}</p>
+     <p className="mt-3 max-w-2xl mx-auto text-sm sm:text-base text-slate-600 leading-relaxed">${u.desc}</p>
+     <div className="mt-7 flex justify-center">
+      <button onClick=${()=>{setStep(0);setView("quiz");}} className="hero-btn text-white font-bold text-base sm:text-lg px-8 py-4 rounded-2xl inline-flex items-center gap-3">
+       ${u.start}<${Ic} n="arr" c="w-5 h-5"/>
+      </button>
+     </div>
+    </div>
+    <div className="grid sm:grid-cols-3 gap-4">
+     ${[[u.f1t,u.f1d,"tg"],[u.f2t,u.f2d,"ok"],[u.f3t,u.f3d,"pl"]].map(([ti,de,ic],i)=>html`<div key=${i} className="card-soft rounded-2xl p-5">
+      <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center mb-3"><${Ic} n=${ic}/></div>
+      <h2 className="font-bold text-slate-900 text-base">${ti}</h2>
+      <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">${de}</p>
+     </div>`)}
+    </div>
+   </section>`}
+
+   ${view==="quiz"&&html`<section className="fi card-soft rounded-3xl p-5 sm:p-8 space-y-6">
+    <div>
+     <div className="flex items-center justify-between text-xs sm:text-sm font-bold text-indigo-700 mb-2">
+      <span>${u.step} ${step+1} ${u.of} ${STEPS.length}</span>
+      <span>${Math.round(((step+1)/STEPS.length)*100)}%</span>
+     </div>
+     <div className="h-2.5 rounded-full bg-indigo-100 overflow-hidden">
+      <div className="h-full bg-indigo-700 transition-all duration-300" style=${{width:((step+1)/STEPS.length)*100+"%"}}/>
+     </div>
+    </div>
+    <div>
+     <div className="text-2xl mb-1">${curStep.e}</div>
+     <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">${t(curStep.t,lang)}</h2>
+     <p className="text-sm text-slate-600 mt-1">${t(curStep.sub,lang)}</p>
+     <p className="text-xs text-slate-500 mt-1">${t(curStep.sup,lang)}</p>
+    </div>
+    <div className="grid sm:grid-cols-2 gap-2.5">
+     ${Object.entries(curStep.o).map(([k,lbl])=>{
+      const on=picked.includes(k);
+      return html`<button key=${k} onClick=${()=>toggleOpt(k)} className=${"text-left px-4 py-3 rounded-2xl border-2 text-sm font-semibold transition flex items-center justify-between gap-2 "+(on?"border-indigo-700 bg-indigo-50 text-indigo-900":"border-slate-200 bg-white text-slate-700 hover:border-indigo-300")}>
+       <span>${t(lbl,lang)}</span>
+       <span className=${"w-5 h-5 rounded-md flex items-center justify-center shrink-0 "+(on?"bg-indigo-700 text-white":"border border-slate-300")}>${on&&html`<${Ic} n="ok" c="w-3.5 h-3.5"/>`}</span>
+      </button>`;
+     })}
+    </div>
+    <div className="space-y-3 pt-1">
+     <div>
+      <label className="block text-xs font-bold text-slate-700 mb-1">${u.freeLabel}</label>
+      <input type="text" value=${free[curStep.k]||""} onInput=${e=>setFree({...free,[curStep.k]:e.target.value})} placeholder=${t(curStep.ph,lang)} className="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-indigo-600"/>
+     </div>
+     ${curStep.k==="city"&&html`<div>
+      <label className="block text-xs font-bold text-indigo-800 mb-1">${u.freeCityLabel}</label>
+      <input type="text" value=${freeCity} onInput=${e=>setFreeCity(e.target.value)} placeholder="Актобе, Астана, Алматы, Прага..." className="w-full px-4 py-2.5 rounded-xl border border-indigo-300 bg-indigo-50/40 text-sm focus:outline-none focus:border-indigo-700"/>
+     </div>`}
+    </div>
+    <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
+     <button onClick=${()=>step>0?setStep(step-1):setView("hero")} className="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm inline-flex items-center gap-2 hover:bg-slate-50">
+      <${Ic} n="back" c="w-4 h-4"/>${u.back}
+     </button>
+     <div className="flex items-center gap-2">
+      <button onClick=${()=>step+1<STEPS.length?setStep(step+1):setView("loading")} className="px-3.5 py-2.5 rounded-xl text-slate-500 hover:text-slate-800 text-sm font-semibold">${u.skip}</button>
+      <button onClick=${()=>step+1<STEPS.length?setStep(step+1):setView("loading")} className="hero-btn text-white font-bold px-6 py-2.5 rounded-xl text-sm inline-flex items-center gap-2">
+       ${step+1<STEPS.length?u.next:u.finish}<${Ic} n="arr" c="w-4 h-4"/>
+      </button>
+     </div>
+    </div>
+   </section>`}
+
+   ${view==="loading"&&html`<section className="fi card-soft rounded-3xl p-10 text-center space-y-5">
+    <div className="flex justify-center"><${Logo} size=${56}/></div>
+    <div className="space-y-2 max-w-md mx-auto">
+     ${u.load.map((line,i)=>html`<p key=${i} className="text-sm sm:text-base font-semibold text-slate-700">${line}</p>`)}
+    </div>
+    <div className="max-w-sm mx-auto h-2.5 rounded-full bg-indigo-100 overflow-hidden">
+     <div className="h-full bg-indigo-700" style=${{animation:"ld 1.4s ease forwards"}}/>
+    </div>
+   </section>`}
+
+   ${view==="results"&&html`<section className="fi space-y-6">
+    <div className="card-soft rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+     <div>
+      <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">${u.resTitle}</h1>
+      <p className="text-sm sm:text-base text-slate-600 mt-1">${u.resSub}</p>
+      ${excluded.length>0&&html`<div className="mt-3 flex flex-wrap items-center gap-2 text-xs font-semibold text-amber-800 bg-amber-50 px-3 py-2 rounded-xl border border-amber-200">
+       <span>${u.updated}${excluded.join(", ")}</span>
+       <button onClick=${()=>{setExcluded([]);setBoosted([]);}} className="underline font-bold">${u.restore}</button>
+      </div>`}
+     </div>
+     <button onClick=${()=>{setView("hero");setStep(0);setExcluded([]);setBoosted([]);}} className="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 font-semibold text-sm inline-flex items-center gap-2 shrink-0 hover:bg-slate-50">
+      <${Ic} n="re" c="w-4 h-4"/>${u.restart}
+     </button>
+    </div>
+
+    <div className="space-y-5">
+     ${top5.map((p,idx)=>html`<article key=${p.id} className="card-soft rounded-3xl p-5 sm:p-7 space-y-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+       <div>
+        <div className="flex flex-wrap items-center gap-2">
+         <span className="px-3 py-1 rounded-full text-xs font-extrabold bg-indigo-700 text-white">#${idx+1} ${u.top}</span>
+         <span className="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700">${p.pct}${u.match}</span>
+         <span className="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">${u.demandLbl[p.demand]}</span>
+        </div>
+        <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2">${t(p.n,lang)}</h2>
+       </div>
+       <button onClick=${()=>setSimProf(p)} className="hero-btn text-white text-sm font-bold px-4 py-2.5 rounded-xl inline-flex items-center gap-2">
+        <${Ic} n="pl" c="w-4 h-4"/>${u.simBtn}
+       </button>
+      </div>
+      <p className="text-sm sm:text-base text-slate-700 leading-relaxed">${t(p.d,lang)}</p>
+      <div className="grid sm:grid-cols-2 gap-3 text-sm">
+       <div className="p-4 rounded-2xl bg-slate-50/90 border border-slate-200/70">
+        <div className="font-bold text-slate-900 mb-1">${u.why}</div>
+        <p className="text-slate-600">${t(p.why,lang)}</p>
+       </div>
+       <div className="p-4 rounded-2xl bg-slate-50/90 border border-slate-200/70">
+        <div className="font-bold text-slate-900 mb-1">${u.routine}</div>
+        <p className="text-slate-600">${t(p.routine,lang)}</p>
+       </div>
+       <div className="p-4 rounded-2xl bg-indigo-50/50 border border-indigo-100">
+        <div className="font-bold text-indigo-900 mb-1">${u.exams}</div>
+        <p className="text-slate-700">${t(p.exams,lang)}</p>
+        <div className="font-bold text-indigo-900 mt-3 mb-1">${u.workCities}</div>
+        <p className="text-slate-700">${t(p.cities,lang)}${p.matchedCity?` · ${p.matchedCity}`:""}</p>
+       </div>
+       <div className="p-4 rounded-2xl bg-indigo-50/50 border border-indigo-100">
+        <div className="font-bold text-indigo-900 mb-1">${u.univs}</div>
+        <div className="text-xs font-semibold text-slate-600">${u.univKz}</div>
+        <ul className="list-disc list-inside text-slate-700 mt-0.5 space-y-0.5">${p.kzUni.map(x=>html`<li key=${x}>${x}</li>`)}</ul>
+        <div className="text-xs font-semibold text-slate-600 mt-2.5">${u.univAbroad}</div>
+        <ul className="list-disc list-inside text-slate-700 mt-0.5 space-y-0.5">${p.abroadUni.map(x=>html`<li key=${x}>${x}</li>`)}</ul>
+       </div>
+      </div>
+      <div className="p-4 rounded-2xl bg-white border border-slate-200/80 space-y-2.5">
+       <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-sm font-bold text-slate-900">${u.real}</span>
+        <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700">${u.realBadges[p.tier]}</span>
+       </div>
+       <div className="text-xs text-slate-500">${u.realBar}</div>
+       <div className="grid grid-cols-3 gap-2">
+        ${p.sub.map((v,i)=>html`<div key=${i} className="p-2.5 rounded-xl bg-slate-50">
+         <div className="flex justify-between text-xs font-semibold text-slate-700 mb-1"><span>${u.subLbls[i]}</span><span>${v}%</span></div>
+         <div className="h-1.5 rounded-full bg-slate-200 overflow-hidden"><div className="h-full bg-indigo-600" style=${{width:v+"%"}}/></div>
+        </div>`)}
+       </div>
+       <div className="text-xs text-slate-600">${p.risks.length?p.risks.join(", "):u.noRisk}</div>
+      </div>
+     </article>`)}
+    </div>
+
+    ${planB.length>0&&html`<div className="card-soft rounded-3xl p-6 space-y-3">
+     <h3 className="text-lg font-extrabold text-slate-900">${u.planB}</h3>
+     <p className="text-sm text-slate-600">${u.planBDesc}</p>
+     <div className="grid sm:grid-cols-3 gap-3">
+      ${planB.map(p=>html`<div key=${p.id} className="p-4 rounded-2xl bg-slate-50 border border-slate-200/70">
+       <div className="font-bold text-slate-900 text-sm">${t(p.n,lang)}</div>
+       <div className="text-xs text-indigo-700 font-semibold mt-0.5">${p.pct}${u.match}</div>
+       <p className="text-xs text-slate-600 mt-1.5">${t(p.planB,lang)}</p>
+      </div>`)}
+     </div>
+    </div>`}
+
+    <div className="card-soft rounded-3xl p-6 space-y-3">
+     <div className="font-bold text-slate-900">${u.aiNote}</div>
+     <p className="text-sm text-slate-600">${u.aiSub}</p>
+     <button onClick=${()=>setShowJson(!showJson)} className="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50">${u.showJson}</button>
+     ${showJson&&html`<pre className="p-4 rounded-2xl bg-slate-900 text-slate-100 text-xs overflow-x-auto">${JSON.stringify({lang,ans,free,freeCity,top5:top5.map(x=>x.id)},null,2)}</pre>`}
+    </div>
+   </section>`}
+  </main>
+  ${simProf&&html`<${SimModal} prof=${simProf} lang=${lang} onClose=${()=>setSimProf(null)} onVote=${voteSim}/>`}
+ </div>`;
+};
+
+ReactDOM.createRoot(document.getElementById("root")).render(html`<${App}/>`);
+</script>
+</body>
+</html>
