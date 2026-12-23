@@ -75,7 +75,7 @@ const UI={
   sub:"Ваш осознанный путь начинается здесь",
   desc:"Алгоритм проанализирует учебные интересы, образ жизни, выбранный город, условия труда и профессиональные цели, чтобы предложить 5 наиболее подходящих направлений и показать реальный рабочий день.",
   start:"Начать подбор",
-  f1t:"16 точных параметров",f1d:"Учитываем предметы, график, формат обучения, город и личные приоритеты.",
+  f1t:"13 шагов анкеты",f1d:"Учитываем учебное заведение, предметы, график, формат обучения, город и личные приоритеты.",
   f2t:"Вузы РК и зарубежья",f2d:"Подбираем профильные университеты с учётом выбранного вами города.",
   f3t:"Симулятор рабочего дня",f3d:"Три реалистичные ситуации с 4 вариантами решений и подробным разбором.",
   step:"Шаг",of:"из",back:"Назад",next:"Далее",finish:"Получить результат",skip:"Пропустить шаг",
@@ -122,7 +122,7 @@ const UI={
   sub:"Сіздің саналы кәсіби жолыңыз осы жерден басталады",
   desc:"Алгоритм оқу пәндерін, өмір салтын, таңдалған қаланы, еңбек жағдайларын және кәсіби мақсаттарды талдап, ең қолайлы 5 бағытты ұсынады және жұмыс күнін көрсетеді.",
   start:"Іріктеуді бастау",
-  f1t:"16 нақты параметр",f1d:"Пәндер, жұмыс кестесі, оқу форматы, қала және жеке басымдықтар ескеріледі.",
+  f1t:"Сауалнаманың 13 қадамы",f1d:"Оқу орны, пәндер, жұмыс кестесі, оқу форматы, қала және жеке басымдықтар ескеріледі.",
   f2t:"ҚР және шетелдік ЖОО",f2d:"Сіз таңдаған қаланы ескере отырып бейіндік университеттерді ұсынамыз.",
   f3t:"Жұмыс күні симуляторы",f3d:"Әр мамандық бойынша 3 нақты жағдаят, 4 жауап нұсқасы және түсіндірмесі.",
   step:"Қадам",of:"/",back:"Артқа",next:"Келесі",finish:"Нәтижені көру",skip:"Қадамды өткізу",
@@ -169,7 +169,7 @@ const UI={
   sub:"Your informed career journey starts here",
   desc:"Our algorithm analyzes your academic interests, preferred city, working conditions, and career goals to recommend the top 5 matching professions with a realistic workday simulator.",
   start:"Start Assessment",
-  f1t:"16 Precise Criteria",f1d:"Evaluates subjects, schedule, study format, preferred city, and personal goals.",
+  f1t:"13 Assessment Steps",f1d:"Evaluates institution, subjects, schedule, study format, preferred city, and personal goals.",
   f2t:"KZ & Global Universities",f2d:"Recommends relevant universities tailored to your chosen city or abroad.",
   f3t:"Workday Simulator",f3d:"Three realistic scenarios with 4 choices each and clear explanations.",
   step:"Step",of:"of",back:"Back",next:"Next",finish:"View Results",skip:"Skip step",
@@ -237,6 +237,14 @@ const Header=({lang,setLang})=>{
 };
 
 const STEPS=[
+ {k:"study",e:"🏫",m:2,
+  t:L("Где вы учитесь и в каком классе / на каком курсе?","Қайда және нешінші сыныпта / курста оқисыз?","Where do you study, and in which grade or year?"),
+  sub:L("Выберите тип заведения и класс/курс, затем впишите своё учебное заведение","Оқу орнының түрі мен сыныпты/курсты таңдап, оқу орныңызды жазыңыз","Pick a type and a grade/year, then enter your institution"),
+  sup:L("От этого зависят советы по вузам и срокам обучения.","ЖОО мен оқу мерзімі бойынша кеңес осыған байланысты.","This shapes university and timeline advice."),
+  ph:L("Например: Акбобек лицей, 10 класс","Мысалы: Ақбөбек лицейі, 10-сынып","For example: Akbobek Lyceum, grade 10"),
+  o:{school:L("Школа / лицей","Мектеп / лицей","School / lyceum"),college:L("Колледж","Колледж","College"),uni:L("Вуз","ЖОО","University"),master:L("Магистратура","Магистратура","Master's"),
+   g8:L("8 класс","8-сынып","Grade 8"),g9:L("9 класс","9-сынып","Grade 9"),g10:L("10 класс","10-сынып","Grade 10"),g11:L("11 класс","11-сынып","Grade 11"),
+   c1:L("1 курс","1-курс","Year 1"),c2:L("2 курс","2-курс","Year 2"),c3:L("3 курс","3-курс","Year 3"),c4:L("4 курс","4-курс","Year 4")}},
  {k:"s",e:"📚",m:5,
   t:L("Какие учебные предметы вызывают у вас наибольший интерес?","Қандай оқу пәндері сізге ең қызықты?","Which academic subjects interest you most?"),
   sub:L("Выберите до 5 предметов. Важен искренний интерес, а не только оценки","5 пәнге дейін таңдаңыз. Баға емес, қызығушылық маңызды","Select up to 5 subjects based on genuine interest"),
@@ -617,57 +625,123 @@ const PROFESSIONS=[
   ]}
 ];
 
+const ROUTINE={
+ ai:["Подготовка данных, обучение и проверка моделей, написание кода, обсуждение результатов с командой.","Деректерді дайындау, модельдерді үйрету және тексеру, код жазу, нәтижені командамен талқылау.","Preparing data, training and evaluating models, coding, reviewing results with the team."],
+ cyber:["Мониторинг событий, проверка уязвимостей, разбор инцидентов, настройка защиты и отчёты.","Оқиғаларды бақылау, осалдықтарды тексеру, инциденттерді талдау, қорғанысты баптау және есеп.","Monitoring alerts, testing vulnerabilities, handling incidents, hardening systems, reporting."],
+ ux:["Интервью с пользователями, сценарии, прототипы, тесты удобства и передача макетов разработчикам.","Пайдаланушылармен сұхбат, сценарийлер, прототиптер, ыңғайлылық тесті және макетті әзірлеушілерге беру.","User interviews, flows, prototypes, usability tests and handoff to developers."],
+ pm:["Изучение клиентов и метрик, расстановка приоритетов, встречи с командой, планирование релизов.","Клиенттер мен метрикаларды зерттеу, басымдық қою, командамен кездесу, релизді жоспарлау.","Studying users and metrics, prioritising, team syncs and release planning."],
+ arch:["Чертежи и BIM-модели, расчёты, согласования, выезды на объект и контроль качества.","Сызбалар мен BIM-модельдер, есептеулер, келісу, нысанға бару және сапаны бақылау.","Drawings and BIM models, calculations, approvals, site visits and quality control."],
+ psy:["Консультации, наблюдение и диагностика, записи по случаям, супервизия и профилактические занятия.","Кеңес беру, бақылау және диагностика, жазба жүргізу, супервизия және алдын алу сабақтары.","Consultations, assessment, case notes, supervision and prevention sessions."]
+};
+const NP=(id,demand,n,d,exams,kz,ab,cities,planB,sits)=>{
+ const bad=[
+  SO("Действовать наугад, без проверки","Тексермей, болжаммен әрекет ету","Act on a guess without checking","Высокий риск ошибки","Қателік қаупі жоғары","High error risk",4,1),
+  SO("Проигнорировать проблему","Мәселені елемеу","Ignore the problem","Проблема вырастет","Мәселе ушығады","It will grow",4,0),
+  SO("Молча передать другому","Үндемей басқаға беру","Pass it on silently","Теряется контекст","Мәлімет жоғалады","Context is lost",3,0)
+ ];
+ return {id,demand,n:L(...n),d:L(...d),why:L(...d),routine:L(...ROUTINE[id]),exams:L(...exams),kzUni:kz,abroadUni:ab,cities:L(...cities),planB:L(...planB),
+  sim:sits.map(([ti,q,g])=>SI(L(...ti),L(...q),[SO(g[0],"Взвешенное решение",g[1],"Ойластырылған шешім",g[2],"Sound decision",2,3),...bad]))};
+};
+const HUBS=["Астана, Алматы, Актобе, Шымкент","Астана, Алматы, Ақтөбе, Шымкент","Astana, Almaty, Aktobe, Shymkent"];
+PROFESSIONS.push(
+NP("ai","high",["AI / Data-инженер","ЖИ / деректер инженері","AI / Data Engineer"],["Обучает модели и строит системы обработки данных.","Модельдерді үйретеді, деректер жүйесін құрады.","Trains models and builds data pipelines."],["Математика, Информатика","Математика, Информатика","Mathematics, CS"],["Назарбаев Университет (Астана)","Astana IT University (Астана)","КБТУ (Алматы)"],["Carnegie Mellon University","University of Edinburgh"],HUBS,["Аналитик данных, BI-разработчик","Деректер талдаушысы, BI-әзірлеуші","Data Analyst, BI Developer"],[
+ [["Проверка данных","Деректерді тексеру","Data check"],["В данных много пропусков. Что делаете?","Деректерде бос орын көп. Не істейсіз?","Data has many gaps. Action?"],["Изучить причины и очистить данные","Себебін анықтап, деректі тазалау","Find the cause and clean the data"]],
+ [["Оценка модели","Модельді бағалау","Model evaluation"],["Точность подозрительно высокая. Ваш шаг?","Дәлдік күмәнді түрде жоғары. Қадамыңыз?","Accuracy is suspiciously high. Next?"],["Проверить утечку данных","Дерек ағуын тексеру","Check for data leakage"]],
+ [["Этика","Этика","Ethics"],["Модель ошибается на одной группе людей.","Модель бір топқа қате береді.","The model fails one group of people."],["Измерить смещение и исправить до запуска","Бұрмалауды өлшеп, іске қоспай тұрып түзету","Measure bias and fix before launch"]]]),
+NP("cyber","high",["Специалист по кибербезопасности","Киберқауіпсіздік маманы","Cybersecurity Specialist"],["Защищает сети и данные, расследует инциденты.","Желі мен деректі қорғайды, инциденттерді тергейді.","Protects networks and data, investigates incidents."],["Математика, Информатика","Математика, Информатика","Mathematics, CS"],["Astana IT University (Астана)","ЕНУ им. Л. Н. Гумилёва (Астана)","МУИТ (Алматы)"],["Royal Holloway (Великобритания)","TU Darmstadt (Германия)"],HUBS,["Системный администратор, аудитор ИБ","Жүйе әкімшісі, АҚ аудиторы","Sysadmin, Security Auditor"],[
+ [["Мониторинг","Мониторинг","Monitoring"],["Ночной вход в аккаунт из другой страны.","Шетелден түнгі кіру тіркелді.","A night login from abroad."],["Заблокировать сессию и проверить логи","Сеансты бұғаттап, логтарды тексеру","Block the session and review logs"]],
+ [["Фишинг","Фишинг","Phishing"],["Сотрудник открыл подозрительное письмо.","Қызметкер күмәнді хат ашты.","An employee opened a suspicious email."],["Изолировать компьютер и сменить пароли","Компьютерді оқшаулап, құпиясөзді ауыстыру","Isolate the device and reset passwords"]],
+ [["Отчёт","Есеп","Report"],["Нужно объяснить инцидент директору.","Инцидентті директорға түсіндіру керек.","Explain the incident to leadership."],["Кратко: что случилось, ущерб, меры","Қысқаша: не болды, залал, шаралар","State what happened, impact, fixes"]]]),
+NP("ux","growing",["UX/UI-дизайнер","UX/UI-дизайнер","UX/UI Designer"],["Изучает пользователей и проектирует удобные интерфейсы.","Пайдаланушыны зерттеп, ыңғайлы интерфейс жобалайды.","Researches users and designs usable interfaces."],["Творческий экзамен / Математика, Информатика","Шығармашылық емтихан / Математика, Информатика","Portfolio / Math, CS"],["КазНАИ им. Т. Жургенова (Алматы)","Astana IT University (Астана)","Университет «Туран» (Алматы)"],["Aalto University (Финляндия)","Royal College of Art (Великобритания)"],HUBS,["Графический дизайнер, моушн-дизайнер","Графикалық дизайнер, моушн-дизайнер","Graphic or Motion Designer"],[
+ [["Исследование","Зерттеу","Research"],["Пользователи не находят кнопку записи.","Пайдаланушылар жазылу батырмасын таппайды.","Users cannot find the sign-up button."],["Провести тест с пользователями","Пайдаланушылармен тест өткізу","Run a usability test"]],
+ [["Прототип","Прототип","Prototype"],["Заказчик хочет много анимации.","Тапсырыс беруші көп анимация сұрайды.","The client wants heavy animation."],["Сравнить два прототипа на пользователях","Екі прототипті салыстыру","Compare two prototypes with users"]],
+ [["Передача в разработку","Әзірлеуге беру","Handoff"],["Разработчик не успевает реализовать макет.","Әзірлеуші макетке үлгермейді.","The developer cannot build it in time."],["Вместе выбрать упрощённый вариант","Бірге жеңіл нұсқаны таңдау","Agree on a simpler version together"]]]),
+NP("pm","growing",["Продакт-менеджер","Өнім менеджері","Product Manager"],["Определяет, какой продукт нужен людям, и ведёт команду.","Қандай өнім керегін анықтап, команданы жетелейді.","Decides what to build and leads delivery."],["Математика, Информатика / География","Математика, Информатика / География","Math, CS / Geography"],["КБТУ (Алматы)","Astana IT University (Астана)","КИМЭП (Алматы)"],["ESADE (Испания)","Aalto University (Финляндия)"],HUBS,["Проектный менеджер, бизнес-аналитик","Жоба менеджері, бизнес-талдаушы","Project Manager, Business Analyst"],[
+ [["Приоритеты","Басымдықтар","Priorities"],["Три отдела просят разные функции.","Үш бөлім әртүрлі функция сұрайды.","Three teams want different features."],["Оценить пользу и затраты каждой","Әрқайсысының пайдасы мен шығынын бағалау","Weigh value against effort"]],
+ [["Гипотеза","Гипотеза","Hypothesis"],["Неясно, нужна ли новая функция.","Жаңа функция керегі белгісіз.","Unsure if a feature is needed."],["Опросить клиентов и сделать MVP","Клиенттерден сұрап, MVP жасау","Interview users and ship an MVP"]],
+ [["Срыв срока","Мерзім кешігуі","Delay"],["Релиз задерживается на неделю.","Релиз бір аптаға кешігеді.","The release slips a week."],["Честно сообщить и пересмотреть объём","Ашық хабарлап, көлемді қайта қарау","Communicate early and cut scope"]]]),
+NP("arch","growing",["Архитектор / Инженер-строитель","Сәулетші / Құрылыс инженері","Architect / Civil Engineer"],["Проектирует здания и контролирует стройку.","Ғимарат жобалап, құрылысты бақылайды.","Designs buildings and oversees construction."],["Математика, Физика / Творческий экзамен","Математика, Физика / Шығармашылық емтихан","Math, Physics / Creative exam"],["МОК (КазГАСА, Алматы)","ЕНУ им. Л. Н. Гумилёва (Астана)","Satbayev University (Алматы)"],["TU Delft (Нидерланды)","ETH Zurich (Швейцария)"],HUBS,["BIM-координатор, сметчик","BIM-үйлестіруші, сметашы","BIM Coordinator, Estimator"],[
+ [["Объект","Нысан","Site"],["На стене появилась трещина.","Қабырғада жарық пайда болды.","A crack appears in a wall."],["Остановить участок и провести обследование","Учаскені тоқтатып, тексеру","Pause that area and inspect"]],
+ [["Проект","Жоба","Design"],["Заказчик хочет убрать несущую стену.","Тапсырыс беруші тірек қабырғаны алғысы келеді.","The client wants a load-bearing wall gone."],["Сделать расчёт и предложить безопасный вариант","Есептеп, қауіпсіз нұсқа ұсыну","Calculate and offer a safe option"]],
+ [["Смета","Смета","Budget"],["Материалы подорожали.","Материал қымбаттады.","Material prices rose."],["Подобрать сертифицированную замену","Сертификатталған балама табу","Find a certified substitute"]]]),
+NP("psy","growing",["Психолог","Психолог","Psychologist"],["Помогает людям разбираться в трудностях и развиваться.","Адамдарға қиындықты түсінуге және дамуға көмектеседі.","Helps people cope with difficulties and grow."],["Биология, География / Человек и общество","Биология, География / Адам және қоғам","Biology, Geography / Social Studies"],["КазНУ им. аль-Фараби (Алматы)","ЕНУ им. Л. Н. Гумилёва (Астана)","АРУ им. К. Жубанова (Актобе)"],["University of Amsterdam (Нидерланды)","University College London"],HUBS,["HR-специалист, школьный педагог-психолог","HR маманы, педагог-психолог","HR Specialist, School Counsellor"],[
+ [["Первая встреча","Алғашқы кездесу","First session"],["Подросток не хочет говорить.","Жасөспірім сөйлескісі келмейді.","A teenager will not talk."],["Дать время и объяснить правила доверия","Уақыт беріп, сенім ережесін түсіндіру","Give time and explain confidentiality limits"]],
+ [["Риск","Қауіп","Risk"],["Клиент говорит об угрозе своей безопасности.","Клиент өз қауіпсіздігіне қатер туралы айтады.","A client reports a safety risk."],["Действовать по протоколу и привлечь специалистов","Хаттамамен әрекет етіп, мамандарды тарту","Follow protocol and involve specialists"]],
+ [["Супервизия","Супервизия","Supervision"],["Случай оказался слишком сложным.","Жағдай тым күрделі болды.","A case exceeds your expertise."],["Обсудить с супервизором","Супервизормен талқылау","Consult a supervisor"]]])
+);
+
+const TAGS={
+ se:["it math phys","program analyze","coding_h board_h","data tech","remote flex project","expert team_dec","income demand growth","stress mono","4","програм|код|разработ|бағдарлама|coding|software|developer"],
+ ai:["math it","program analyze research","coding_h robotics_h board_h","data","remote flex project","expert strategic","income prestige growth","mono","4","искусствен|нейросет|данны|жасанды|деректер|machine learning|data|\\bai\\b"],
+ cyber:["it math","analyze program repair","coding_h board_h","data tech","shift dynamic flex","standards expert","demand income","stress night_shifts","4","кибер|безопасност|хакер|қауіпсіздік|security|hack"],
+ ux:["art it psy","create analyze","drawing_h photo_vid coding_h","creative people","flex remote project","client_resp team_dec","balance autonomy","paper","4","дизайн|интерфейс|рисова|сурет|design|drawing|ux"],
+ pm:["econ it soc","manage negotiate analyze","events_h finance_h debate_h","people data","project dynamic flex","lead strategic","growth income","stress talk_heavy public_speak","4","продукт|стартап|өнім|product|startup"],
+ eng:["phys math tech","build repair","robotics_h auto_h","tech physical","shift field","standards lead","demand income","night_shifts","4","энерг|механ|машин|қозғалтқыш|engine|mechanic"],
+ arch:["math art tech phys","build create","drawing_h","physical creative","project field","standards lead","impact prestige","stress","5","архитект|строит|сәулет|құрылыс|architect|construction"],
+ med:["bio chem","treat research","volunteer sport_h","nature people","shift","life_resp","impact demand","night_shifts stress talk_heavy paper low_pay","7","врач|медиц|лечи|дәрігер|емдеу|doctor|medic"],
+ psy:["psy bio soc","teach treat","volunteer reading","people","flex calm","life_resp client_resp","impact balance","talk_heavy low_pay","4","психолог|эмоци|psycholog|mental"],
+ bio:["chem bio phys","research nature_act","animals_h cooking_h","nature","calm office52","expert standards","impact","mono low_pay","4","биотех|эколог|лаборат|зертхана|ecology|biotech"],
+ fin:["econ math","finance analyze","finance_h board_h","finance_f data","office52","strategic expert","income demand","paper mono stress","4","финанс|инвест|бухгалт|аудит|қаржы|finance|invest"],
+ law:["soc hist lang","legal negotiate translate","debate_h reading","docs","office52","client_resp standards","prestige","paper public_speak stress","4","юрист|право|закон|заң|құқық|law|legal"],
+ log:["geo math econ","manage negotiate","events_h auto_h board_h","physical finance_f","field dynamic shift","team_dec client_resp","demand","stress night_shifts","4","логист|транспорт|достав|тасымал|logistic|supply"],
+ edu_p:["lang lit math","teach translate","volunteer languages_h reading","people","calm office52","life_resp","impact balance","talk_heavy public_speak low_pay paper","4","учител|педагог|преподав|мұғалім|оқыту|teach"],
+ mkt:["econ lit lang","create negotiate manage","photo_vid events_h","creative people","dynamic project flex","client_resp lead","growth income","stress talk_heavy public_speak","4","маркет|реклам|блог|smm|жарнама|marketing|media"]
+};
+const ANTI_KW={paper:"бумаг|отчёт|отчет|құжат|paperwork",stress:"аврал|дедлайн|стресс|күйзеліс|deadline|stress",mono:"монотон|рутин|бірсарынды|routine|repetit",talk_heavy:"клиент|общени|сөйлесу|calls",public_speak:"выступ|көпшілік|public speak",night_shifts:"ночн|түнгі|night",strict_boss:"микроменедж|контрол|micromanag",low_pay:"низк.{0,12}(доход|зарплат)|төмен|low pay"};
+
 const CITY_MAP={
+ turkestan:["туркестан","түркістан","turkestan"],kostanay:["костанай","қостанай","kostanay"],taraz:["тараз","taraz"],kyzylorda:["кызылорда","қызылорда","kyzylorda"],
  astana:["астана","astana","нур-султан"],almaty:["алматы","almaty"],shymkent:["шымкент","shymkent"],
  aktobe:["актобе","ақтөбе","aktobe"],atyrau:["атырау","atyrau"],karaganda:["караганда","қарағанды","karaganda"],
  aktau:["актау","ақтау","aktau"],pavlodar:["павлодар","pavlodar"],oskemen:["усть-каменогорск","өскемен","oskemen"],
  semey:["семей","semey"],abroad:["за границей","шетелде","abroad","европа","сша","азия","europe","usa","germany"]
 };
 
-const scoreProfessions=(ans,freeText,freeCity,excluded)=>{
- const s=ans.s||[],a=ans.a||[],h=ans.h||[],focus=ans.focus||[],sched=ans.sched||[],
-       resp=ans.resp||[],edu=ans.edu||[],cities=ans.city||[],reloc=ans.reloc||[],
-       loc=ans.work_loc||[],goal=ans.goal||[],anti=ans.anti||[];
- const ft=(freeText||"").toLowerCase(),fc=(freeCity||"").toLowerCase();
- const cityTokens=[...cities,...Object.entries(CITY_MAP).filter(([,v])=>v.some(k=>fc.includes(k))).map(([k])=>k)];
- const list=PROFESSIONS.filter(p=>!excluded.includes(p.id));
- return list.map(p=>{
-  let raw=20,envS=55,goalS=55,condS=60;
-  const sHit=p.cat.filter(c=>s.includes(c)).length;
-  if(sHit){raw+=sHit*16;envS+=sHit*8;}
-  if(p.id==="se"&&(a.includes("program")||a.includes("analyze")||h.includes("coding_h"))){raw+=18;goalS+=10;}
-  if(p.id==="eng"&&(a.includes("build")||a.includes("repair")||h.includes("robotics_h")||h.includes("auto_h"))){raw+=18;envS+=10;}
-  if(p.id==="med"&&(a.includes("treat")||a.includes("research")||focus.includes("nature"))){raw+=18;goalS+=10;}
-  if(p.id==="fin"&&(a.includes("finance")||a.includes("analyze")||focus.includes("finance_f"))){raw+=18;goalS+=10;}
-  if(p.id==="law"&&(a.includes("legal")||focus.includes("docs")||h.includes("debate_h"))){raw+=18;envS+=8;}
-  if(p.id==="log"&&(focus.includes("physical")||sched.includes("field")||reloc.includes("trips_ok"))){raw+=16;envS+=10;}
-  if(p.id==="edu_p"&&(a.includes("teach")||h.includes("volunteer")||focus.includes("people"))){raw+=18;goalS+=12;}
-  if(p.id==="bio"&&(a.includes("research")||a.includes("nature_act")||h.includes("animals_h"))){raw+=16;envS+=10;}
-  if(p.id==="mkt"&&(a.includes("negotiate")||a.includes("create")||h.includes("photo_vid"))){raw+=16;goalS+=10;}
-  if(p.demand==="high"){raw+=8;goalS+=6;}else if(p.demand==="growing"){raw+=6;goalS+=5;}
-  if(sched.includes("remote")&&p.id==="se"){raw+=8;condS+=12;}
-  if(sched.includes("shift")&&(p.id==="eng"||p.id==="log")){raw+=8;condS+=10;}
-  if(edu.includes("med6")&&p.id==="med"){raw+=12;condS+=10;}
-  if(edu.includes("abroad_edu")||loc.includes("abroad_main")||cities.includes("abroad")){raw+=p.abroadUni.length?8:0;goalS+=6;}
-  if(cityTokens.some(c=>p.cities.ru.toLowerCase().includes(c))){raw+=6;envS+=6;}
-  if(anti.includes("paper")&&(p.id==="law"||p.id==="fin")){raw-=10;condS-=18;}
-  if(anti.includes("night_shifts")&&(p.id==="med"||p.id==="eng")){raw-=8;condS-=14;}
-  if(anti.includes("talk_heavy")&&(p.id==="mkt"||p.id==="edu_p")){raw-=7;condS-=12;}
-  if(resp.includes("lead")&&(p.id==="mkt"||p.id==="eng"||p.id==="law")){raw+=5;goalS+=5;}
-  if(goal.includes("income")&&(p.id==="se"||p.id==="fin"||p.id==="eng")){raw+=6;goalS+=8;}
-  if(ft&&(ft.includes(p.n.ru.toLowerCase().split(" ")[0])||p.cat.some(c=>ft.includes(c)))){raw+=7;}
-  const pct=Math.max(42,Math.min(97,Math.round(raw)));
+const scoreProfessions=(ans,free,freeCity,excluded,boosted=[])=>{
+ const get=k=>ans[k]||[];
+ const fc=(freeCity||"").toLowerCase();
+ const cityKeys=[...new Set([...get("city"),...Object.entries(CITY_MAP).filter(([,v])=>v.some(k=>fc.includes(k))).map(([k])=>k)])].filter(k=>CITY_MAP[k]&&k!=="abroad");
+ const text=Object.entries(free).filter(([k])=>!["anti","city","study"].includes(k)).map(([,v])=>v).join(" . ").toLowerCase();
+ const antiText=(free.anti||"").toLowerCase();
+ const anti=[...new Set([...get("anti"),...Object.keys(ANTI_KW).filter(k=>new RegExp(ANTI_KW[k]).test(antiText))])];
+ const inCity=x=>cityKeys.some(c=>CITY_MAP[c].some(n=>x.toLowerCase().includes(n)));
+ return PROFESSIONS.filter(p=>!excluded.includes(p.id)).map(p=>{
+  const [s,a,h,f,c,r,g,x,y,kw]=TAGS[p.id];
+  const why=[];let raw=0;
+  const add=(label,pts)=>{if(pts){raw+=pts;why.push([label,pts]);}};
+  const hit=(tags,key,w,max)=>{const l=tags.split(" ");return Math.min(max,get(key).filter(v=>l.includes(v)).length)*w;};
+  const sj=hit(s,"s",12,3),ac=hit(a,"a",10,3),ho=hit(h,"h",6,3),fo=hit(f,"focus",8,2),sc=hit(c,"sched",5,2),re_=hit(r,"resp",4,2),go=hit(g,"goal",5,2);
+  add(L("Предметы","Пәндер","Subjects"),sj);add(L("Деятельность","Қызмет","Activities"),ac);add(L("Хобби","Хобби","Hobbies"),ho);
+  add(L("Фокус","Бағыт","Focus"),fo);add(L("График","Кесте","Schedule"),sc);add(L("Ответственность","Жауапкершілік","Responsibility"),re_);add(L("Цели","Мақсат","Goals"),go);
+  add(L("Спрос","Сұраныс","Demand"),p.demand==="high"?5:p.demand==="growing"?3:0);
+  add(L("Город","Қала","City"),inCity(p.cities.ru)||p.kzUni.some(inCity)?6:0);
+  add(L("Ваш текст","Мәтініңіз","Your text"),text.split(/[.,;!?\n]/).some(part=>new RegExp(kw).test(part)&&!/(^|\s)не\s|не люблю|ұнамайды|ұнатпаймын|not |don't|hate/.test(part))?12:0);
+  const edu=get("edu");
+  add(L("Формат обучения","Оқу форматы","Study format"),(edu.includes("med6")&&+y>=5)||(edu.includes("bachelor4")&&y==="4")?6:0);
+  add(L("Учебное заведение","Оқу орны","Institution"),/it|информ|physmath|физмат|мед|med/.test((free.study||"").toLowerCase())&&new RegExp(kw+"|"+(p.id==="med"?"мед|med":["se","ai","cyber"].includes(p.id)?"\\bit\\b|информ|физмат":"(?!)")).test((free.study||"").toLowerCase())?4:0);
+  if(get("study").some(v=>/^c|uni|master/.test(v))&&+y>=7)add(L("Долгая переподготовка","Ұзақ қайта даярлау","Long retraining"),-8);
+  const risks=x.split(" ").filter(v=>anti.includes(v));
+  add(L("Нежелательные условия","Қаламайтын жағдайлар","Dealbreakers"),-18*risks.length);
+  add(L("Ваш голос в симуляторе","Симулятордағы дауыс","Simulator vote"),boosted.includes(p.id)?8:0);
+  const pct=Math.round(raw>0?35+62*(1-Math.exp(-raw/50)):Math.max(15,35+raw*.5));
   const clamp=v=>Math.max(15,Math.min(98,Math.round(v)));
-  const sub=[clamp(envS),clamp(goalS),clamp(condS)];
-  const avg=Math.round((sub[0]+sub[1]+sub[2])/3);
-  const tier=avg>=72?0:avg>=52?1:2;
-  const risks=[];
-  if(anti.includes("paper")&&(p.id==="law"||p.id==="fin"))risks.push("paper");
-  if(anti.includes("night_shifts")&&(p.id==="med"||p.id==="eng"))risks.push("night_shifts");
-  if(anti.includes("talk_heavy")&&(p.id==="mkt"||p.id==="edu_p"))risks.push("talk_heavy");
-  return {...p,pct,sub,tier,risks,matchedCity:freeCity||cities.join(", ")};
- }).sort((a,b)=>b.pct-a.pct);
+  const sub=[clamp(45+sj+sc*2),clamp(45+go*3+ac),clamp(80+sc-28*risks.length)];
+  const avg=(sub[0]+sub[1]+sub[2])/3;
+  const tier=risks.length>1||avg<52?2:risks.length||avg<70?1:0;
+  return {...p,pct,raw,why_pts:why,sub,tier,risks,years:y,kzUni:[...p.kzUni].sort((m,n)=>inCity(n)-inCity(m))};
+ }).sort((a,b)=>b.pct-a.pct||b.raw-a.raw);
 };
+
+const studyNote=(ans,years,lang)=>{
+ const v=ans.study||[],g=v.find(x=>/^g\d/.test(x));
+ const base=t(L("Обучение в вузе: около "+years+" лет.","ЖОО-да оқу: шамамен "+years+" жыл.","University training: about "+years+" years."),lang);
+ let extra="";
+ if(g){const n=11-+g.slice(1);extra=n>0?L("До выпуска ещё "+n+" г.: укрепляйте профильные предметы.","Бітіруге "+n+" жыл бар: бейіндік пәндерді күшейтіңіз.",n+" year(s) left at school: strengthen core subjects."):L("Выпускной класс: проверьте предметы ЕНТ и сроки грантов.","Бітіруші сынып: ҰБТ пәндері мен грант мерзімін тексеріңіз.","Final year: check UNT subjects and grant deadlines.");}
+ else if(v.includes("college"))extra=L("После колледжа уточните в вузе сокращённую программу.","Колледжден кейін қысқартылған бағдарламаны сұраңыз.","After college, ask about shortened degree programs.");
+ else if(v.includes("uni")||v.includes("master"))extra=L("Вы уже в вузе: сравните минор, курсы, стажировку или профильную магистратуру.","Сіз ЖОО-дасыз: минор, курс, тағылымдама не магистратураны қарастырыңыз.","Already at university: consider a minor, courses, internship or a Master's.");
+ return base+" "+t(extra,lang);
+};
+const RISK={paper:L("много отчётности","есеп көп","heavy paperwork"),stress:L("дедлайны и авралы","қатаң мерзім","tight deadlines"),mono:L("рутинные задачи","бірсарынды жұмыс","routine tasks"),talk_heavy:L("много общения с людьми","адамдармен көп сөйлесу","constant communication"),public_speak:L("публичные выступления","көпшілік алдында сөйлеу","public speaking"),night_shifts:L("ночные смены","түнгі ауысым","night shifts"),low_pay:L("скромный старт по доходу","бастапқы табыс төмен","modest starting pay")};
 
 const SimModal=({prof,lang,onClose,onVote})=>{
  const u=UI[lang];
@@ -702,7 +776,7 @@ const SimModal=({prof,lang,onClose,onVote})=>{
      <div className="text-xs font-bold uppercase tracking-wider text-indigo-600">${u.simStage} ${idx+1} ${u.of} ${prof.sim.length} · ${t(stage.t,lang)}</div>
      <p className="text-base sm:text-lg font-bold text-slate-900 mt-1 mb-4">${t(stage.q,lang)}</p>
      <div className="space-y-2.5">
-      ${stage.o.map((o,i)=>{
+      ${stage.o.map((_,i)=>stage.o[(i+idx+1)%stage.o.length]).map((o,i)=>{
        const picked=cur===o;
        const cls=cur?(picked?(o.en>=2?"border-emerald-500 bg-emerald-50/70":"border-amber-400 bg-amber-50/70"):"border-slate-200 opacity-60"):"border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40";
        return html`<button key=${i} onClick=${()=>choose(o)} className=${"w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 transition "+cls}>
@@ -752,11 +826,13 @@ const App=()=>{
 
  const curStep=STEPS[step];
  const picked=ans[curStep?.k]||[];
+ const blocked=curStep?.k==="study"&&!(free.study||"").trim();
  const toggleOpt=key=>{
   const k=curStep.k;
   setAns(prev=>{
    const cur=prev[k]||[];
    if(cur.includes(key))return{...prev,[k]:cur.filter(x=>x!==key)};
+   if(k==="study"){const g=x=>/^[gc]\d/.test(x);return{...prev,[k]:[...cur.filter(x=>g(x)!==g(key)),key]};}
    if(cur.length>=curStep.m)return prev;
    return{...prev,[k]:[...cur,key]};
   });
@@ -767,9 +843,7 @@ const App=()=>{
   setSimProf(null);
  };
 
- const ranked=scoreProfessions(ans,Object.values(free).join(" "),freeCity,excluded)
-  .map(p=>boosted.includes(p.id)?{...p,pct:Math.min(99,p.pct+5)}:p)
-  .sort((a,b)=>b.pct-a.pct);
+ const ranked=scoreProfessions(ans,free,freeCity,excluded,boosted);
  const top5=ranked.slice(0,5);
  const planB=ranked.slice(5,8);
 
@@ -829,7 +903,7 @@ const App=()=>{
     </div>
     <div className="space-y-3 pt-1">
      <div>
-      <label className="block text-xs font-bold text-slate-700 mb-1">${u.freeLabel}</label>
+      <label className="block text-xs font-bold text-slate-700 mb-1">${curStep.k==="study"?t(L("Ваше учебное заведение и класс / курс (обязательно)","Оқу орныңыз бен сынып / курс (міндетті)","Your institution and grade / year (required)"),lang):u.freeLabel}</label>
       <input type="text" value=${free[curStep.k]||""} onInput=${e=>setFree({...free,[curStep.k]:e.target.value})} placeholder=${t(curStep.ph,lang)} className="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-indigo-600"/>
      </div>
      ${curStep.k==="city"&&html`<div>
@@ -842,8 +916,8 @@ const App=()=>{
       <${Ic} n="back" c="w-4 h-4"/>${u.back}
      </button>
      <div className="flex items-center gap-2">
-      <button onClick=${()=>step+1<STEPS.length?setStep(step+1):setView("loading")} className="px-3.5 py-2.5 rounded-xl text-slate-500 hover:text-slate-800 text-sm font-semibold">${u.skip}</button>
-      <button onClick=${()=>step+1<STEPS.length?setStep(step+1):setView("loading")} className="hero-btn text-white font-bold px-6 py-2.5 rounded-xl text-sm inline-flex items-center gap-2">
+      <button disabled=${blocked} style=${{display:curStep.k==="study"?"none":""}} onClick=${()=>step+1<STEPS.length?setStep(step+1):setView("loading")} className="px-3.5 py-2.5 rounded-xl text-slate-500 hover:text-slate-800 text-sm font-semibold">${u.skip}</button>
+      <button disabled=${blocked} style=${{opacity:blocked?.5:1}} onClick=${()=>step+1<STEPS.length?setStep(step+1):setView("loading")} className="hero-btn text-white font-bold px-6 py-2.5 rounded-xl text-sm inline-flex items-center gap-2">
        ${step+1<STEPS.length?u.next:u.finish}<${Ic} n="arr" c="w-4 h-4"/>
       </button>
      </div>
@@ -866,7 +940,7 @@ const App=()=>{
       <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">${u.resTitle}</h1>
       <p className="text-sm sm:text-base text-slate-600 mt-1">${u.resSub}</p>
       ${excluded.length>0&&html`<div className="mt-3 flex flex-wrap items-center gap-2 text-xs font-semibold text-amber-800 bg-amber-50 px-3 py-2 rounded-xl border border-amber-200">
-       <span>${u.updated}${excluded.join(", ")}</span>
+       <span>${u.updated}${excluded.map(id=>t(PROFESSIONS.find(p=>p.id===id).n,lang)).join(", ")}</span>
        <button onClick=${()=>{setExcluded([]);setBoosted([]);}} className="underline font-bold">${u.restore}</button>
       </div>`}
      </div>
@@ -891,6 +965,11 @@ const App=()=>{
        </button>
       </div>
       <p className="text-sm sm:text-base text-slate-700 leading-relaxed">${t(p.d,lang)}</p>
+      <div className="p-4 rounded-2xl bg-white border border-slate-200/80">
+       <div className="text-sm font-bold text-slate-900 mb-2">${t(L("Почему именно это место (баллы)","Неліктен осы орын (ұпай)","Why this rank (points)"),lang)}</div>
+       <div className="flex flex-wrap gap-1.5">${p.why_pts.map(([l,n],i)=>html`<span key=${i} className=${"px-2 py-1 rounded-full text-xs font-semibold "+(n>0?"bg-indigo-50 text-indigo-700":"bg-amber-50 text-amber-800")}>${t(l,lang)} ${n>0?"+":""}${n}</span>`)}</div>
+       <p className="text-xs text-slate-600 mt-2">${studyNote(ans,p.years,lang)}</p>
+      </div>
       <div className="grid sm:grid-cols-2 gap-3 text-sm">
        <div className="p-4 rounded-2xl bg-slate-50/90 border border-slate-200/70">
         <div className="font-bold text-slate-900 mb-1">${u.why}</div>
@@ -904,7 +983,7 @@ const App=()=>{
         <div className="font-bold text-indigo-900 mb-1">${u.exams}</div>
         <p className="text-slate-700">${t(p.exams,lang)}</p>
         <div className="font-bold text-indigo-900 mt-3 mb-1">${u.workCities}</div>
-        <p className="text-slate-700">${t(p.cities,lang)}${p.matchedCity?` · ${p.matchedCity}`:""}</p>
+        <p className="text-slate-700">${t(p.cities,lang)}</p>
        </div>
        <div className="p-4 rounded-2xl bg-indigo-50/50 border border-indigo-100">
         <div className="font-bold text-indigo-900 mb-1">${u.univs}</div>
@@ -926,7 +1005,7 @@ const App=()=>{
          <div className="h-1.5 rounded-full bg-slate-200 overflow-hidden"><div className="h-full bg-indigo-600" style=${{width:v+"%"}}/></div>
         </div>`)}
        </div>
-       <div className="text-xs text-slate-600">${p.risks.length?p.risks.join(", "):u.noRisk}</div>
+       <div className="text-xs text-slate-600">${p.risks.length?p.risks.map(r=>t(RISK[r],lang)).join(", "):u.noRisk}</div>
       </div>
      </article>`)}
     </div>
@@ -947,7 +1026,7 @@ const App=()=>{
      <div className="font-bold text-slate-900">${u.aiNote}</div>
      <p className="text-sm text-slate-600">${u.aiSub}</p>
      <button onClick=${()=>setShowJson(!showJson)} className="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50">${u.showJson}</button>
-     ${showJson&&html`<pre className="p-4 rounded-2xl bg-slate-900 text-slate-100 text-xs overflow-x-auto">${JSON.stringify({lang,ans,free,freeCity,top5:top5.map(x=>x.id)},null,2)}</pre>`}
+     ${showJson&&html`<pre className="p-4 rounded-2xl bg-slate-900 text-slate-100 text-xs overflow-x-auto">${JSON.stringify({lang,ans,free,freeCity,excluded,boosted,top5:top5.map(x=>({id:x.id,match:x.pct,points:x.raw}))},null,2)}</pre>`}
     </div>
    </section>`}
   </main>
