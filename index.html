@@ -808,6 +808,90 @@ const SimModal=({prof,lang,onClose,onVote})=>{
  </div>`;
 };
 
+const RJ={se:"Kaspi.kz, Halyk, Kolesa Group, Astana Hub",ai:"Kaspi.kz, Halyk, Beeline / QazCode, Astana Hub",cyber:"ГТС, банки, Казахтелеком",ux:"Kolesa Group, Kaspi.kz, digital-студии",pm:"Kaspi.kz, inDrive, Astana Hub",eng:"КазМунайГаз, KEGOC, Самрук-Энерго, ERG",arch:"BI Group, BAZIS-A, проектные институты",med:"областные и городские больницы, поликлиники, частные клиники",psy:"школы, психологические центры, HR-службы",bio:"лаборатории СЭС, водоканалы, агрокомпании, нефтегазовая экология",fin:"Big Four (Deloitte, PwC, EY, KPMG), банки, МФЦА",law:"юрфирмы, суды и госорганы, МФЦА, комплаенс банков",log:"КТЖ, Казпочта, порт Актау, маркетплейсы",edu_p:"лицеи, НИШ, БИЛ, EdTech-платформы",mkt:"ритейл, банки, рекламные агентства"};
+const RC={astana:["ЕНУ, Назарбаев Университет, Astana IT University","Astana Hub, МФЦА, нацкомпании"],almaty:["КазНУ, Satbayev University, КБТУ","банки, IT-компании, Tech Garden"],aktobe:["АРУ им. К. Жубанова, ЗКМУ им. М. Оспанова","Казхром (ERG), СНПС-Актобемунайгаз"],atyrau:["Университет им. Х. Досмухамедова, АУНГ им. С. Утебаева","Тенгизшевройл, NCOC, Атырауский НПЗ"],aktau:["Университет им. Ш. Есенова","порт Актау, Мангистаумунайгаз"],karaganda:["Университет им. Букетова, КарТУ, Медуниверситет Караганды","Qarmet, Казахмыс"],shymkent:["ЮКУ им. М. Ауэзова, ЮКМА","ПКОП (Шымкентский НПЗ), фармпроизводство"],pavlodar:["Торайгыров университет","ПНХЗ, Алюминий Казахстана"],oskemen:["ВКТУ им. Д. Серикбаева","Казцинк, УМЗ"],kostanay:["Университет им. А. Байтурсынулы","ССГПО (Рудный), агрокомпании"],taraz:["Университет им. М. Х. Дулати","Казфосфат"],kyzylorda:["Университет им. Коркыт Ата","нефтегазовые и агрокомпании региона"],semey:["Медуниверситет Семея, Университет им. Шакарима","клиники, пищевые производства"],turkestan:["МКТУ им. Х. А. Ясави","туризм, образование, госсектор"]};
+
+const roadmap=(p,lang,ans,freeCity)=>{
+ const T=(r,k,e)=>t(L(r,k,e),lang);
+ const has=(k,...v)=>(ans[k]||[]).some(x=>v.includes(x));
+ const g=(ans.study||[]).find(x=>/^g\d/.test(x)),course=(ans.study||[]).find(x=>/^c\d/.test(x));
+ const master=has("study","master"),uni=has("study","uni"),col=has("study","college");
+ const abroad=has("city","abroad")||has("reloc","move_abroad")||has("work_loc","abroad_main","hybrid_geo")||has("edu","abroad_edu");
+ const fc=(freeCity||"").trim().toLowerCase();
+ const cities=[...new Set([...(ans.city||[]),...Object.keys(CITY_MAP).filter(k=>fc&&CITY_MAP[k].some(n=>fc.includes(n)))])].filter(k=>RC[k]);
+ const cn=k=>t(STEPS.find(s=>s.k==="city").o[k],lang);
+ const top=p.id==="med"||p.id==="law";
+
+ let plan;
+ if(master)plan=[T("Сейчас: выберите тему исследования по профессии и научного руководителя.","Қазір: мамандық бойынша зерттеу тақырыбы мен жетекші таңдаңыз.","Now: pick a research topic and supervisor."),T("За год до выпуска: стажировка, портфолио, отраслевой сертификат.","Бітіруге бір жыл қалғанда: тағылымдама, портфолио, сертификат.","A year before graduating: internship, portfolio, certificate."),T("Выпускной семестр: защита и отклики на вакансии.","Соңғы семестр: қорғау және жұмысқа өтінім.","Final term: defence and job applications.")];
+ else if(uni||(course&&!col))plan=[T("1–2 курс: профильный минор или курсы, первый проект.","1–2 курс: бейіндік минор не курс, алғашқы жоба.","Years 1–2: a minor or courses, a first project."),T("3 курс: стажировка (подавайте весной), портфолио.","3 курс: тағылымдама (көктемде өтініш), портфолио.","Year 3: internship (apply in spring), portfolio."),T("4 курс: диплом, вакансии или магистратура.","4 курс: диплом, жұмыс не магистратура.","Year 4: thesis, jobs or a Master's.")];
+ else if(col)plan=[T("Сейчас: держите высокий средний балл и идите на практику по профилю.","Қазір: орташа балды жоғары ұстап, бейіндік практикадан өтіңіз.","Now: keep a high GPA and take relevant practice."),T("Предвыпускной курс: уточните, родственна ли ваша специальность этой профессии.","Соңғының алдындағы курс: мамандығыңыз туыстас па, тексеріңіз.","Penultimate year: check your diploma counts as a related field."),T("Выпускной курс: сокращённое ЕНТ (2 дисциплины) и поступление на сокращённую программу.","Соңғы курс: қысқартылған ҰБТ (2 пән) және қысқартылған бағдарлама.","Final year: the short UNT (2 subjects), then a shortened degree.")];
+ else{
+  const yr={g11:2027,g10:2028,g9:2029,g8:2030}[g];
+  plan=g==="g11"?[T("Декабрь–февраль: пробное или январское ЕНТ (заявки 20–30 декабря 2026).","Желтоқсан–ақпан: сынақ не қаңтардағы ҰБТ (өтініш 20–30.12.2026).","Dec–Feb: mock or January UNT (apply 20–30 Dec 2026)."),T("10–25 апреля: заявка на основное ЕНТ; 10 мая – 10 июля: экзамен, две попытки.","10–25 сәуір: негізгі ҰБТ-ға өтініш; 10 мамыр – 10 шілде: екі мүмкіндік.","10–25 Apr: apply for main UNT; 10 May–10 Jul: two attempts."),T("Июль–август: конкурс на грант и подача в вузы.","Шілде–тамыз: грант конкурсы және ЖОО-ға құжат.","Jul–Aug: grant competition and enrolment.")]
+  :g==="g10"?[T("Сейчас: закрепите профильную пару предметов и сдайте пробный IELTS.","Қазір: бейіндік пәндерді бекітіп, сынақ IELTS тапсырыңыз.","Now: fix your subject pair and take a mock IELTS."),T("Лето: проект, олимпиада или практика по профессии.","Жазда: жоба, олимпиада не практика.","Summer: a project, olympiad or placement."),T("11 класс (2026–2027 → ваш выпуск 2028): ЕНТ и подача.","11-сынып, бітіру жылы 2028: ҰБТ және құжат тапсыру.","Grade 11, graduating 2028: UNT and applications.")]
+  :g?[T("Сейчас: подтяните профильные предметы и английский (цель B1–B2).","Қазір: бейіндік пәндер мен ағылшын тілі (B1–B2).","Now: strengthen core subjects and English (B1–B2)."),T("Этот год: кружок или первый проект по направлению.","Осы жылы: үйірме не алғашқы жоба.","This year: a club or first project."),T("Выпуск и ЕНТ ориентировочно в "+yr+" году.","Бітіру мен ҰБТ шамамен "+yr+" жылы.","Graduation and UNT around "+yr+".")]
+  :[T("Укажите класс в анкете, чтобы получить план по годам. Пока: профильные предметы, английский, первый проект.","Жылдық жоспар үшін сыныпты көрсетіңіз. Әзірге: бейіндік пәндер, ағылшын, алғашқы жоба.","Add your grade for a year-by-year plan. For now: core subjects, English, a first project.")];
+ }
+ if(has("edu","college")&&!col&&!uni&&!master)plan.push(T(p.id==="med"?"Колледж даёт среднюю медпрофессию; чтобы стать врачом, нужен вуз.":"Путь через колледж: поступление после 9 или 11 класса, затем вуз по сокращённой программе.",p.id==="med"?"Колледж орта медицина маманын дайындайды; дәрігер болу үшін ЖОО керек.":"Колледж жолы: 9 не 11-сыныптан кейін, соңынан қысқартылған ЖОО.",p.id==="med"?"College trains mid-level medical staff; doctors need a university degree.":"College route: after grade 9 or 11, then a shortened degree."));
+ if(has("edu","dual"))plan.push(T("Вы хотите совмещать: ищите стажировки с 1–2 курса.","Ұштастырғыңыз келеді: 1–2 курстан тағылымдама іздеңіз.","You want to combine: seek internships from year 1–2."));
+
+ const min=p.id==="med"?90:p.id==="law"||p.id==="edu_p"?75:null;
+ const est={med:["115–125+","100–115"],law:["110–125+","95–110"],fin:["110–125+","90–110"],mkt:["110–125+","90–110"],se:["105–125+","85–105"],ai:["110–125+","90–110"],cyber:["105–125+","85–105"],edu_p:["100–115+","80–100"]}[p.id]||["95–115+","70–95"];
+ const ex=[T("Профильные предметы: ","Бейіндік пәндер: ","Core subjects: ")+t(p.exams,lang)];
+ if(master)ex.push(T("Для магистратуры в РК: комплексное тестирование и английский; ЕНТ не нужен.","ҚР магистратурасы: кешенді тестілеу және ағылшын; ҰБТ керек емес.","Kazakhstan Master's: the complex test and English, no UNT."));
+ else if(uni)ex.push(T("Вы уже в вузе: ЕНТ повторно не нужен, если не меняете программу с нуля.","ЖОО-дасыз: бағдарламаны басынан ауыстырмасаңыз, ҰБТ керек емес.","Already enrolled: no new UNT unless you restart a program."));
+ else if(col)ex.push(T("Порог на грант после колледжа по родственному направлению: 25 (педагогика 35, медицина 70).","Колледжден кейін туыстас бағытта грант шегі: 25 (педагогика 35, медицина 70).","Post-college related-field grant minimum: 25 (teaching 35, medicine 70)."));
+ else{
+  ex.push(T("Официальный порог (платное, из 140): ","Ресми шек (ақылы, 140-тан): ","Official minimum (fee-paying, of 140): ")+(min||T("65 в нацвузах, 50 в остальных","ұлттық ЖОО 65, басқалары 50","65 national, 50 other universities")));
+  ex.push(T("Ориентир на грант (оценка, не официальный балл): топ-вузы ","Грант бағдары (болжам, ресми емес): үздік ЖОО ","Grant target (estimate, not official): top universities ")+est[0]+T(", региональные ",", өңірлік ",", regional ")+est[1]);
+  if(p.id==="ux"||p.id==="arch")ex.push(T("Творческий путь: история Казахстана, грамотность чтения и два творческих экзамена (до 130 баллов).","Шығармашылық жол: тарих, оқу сауаттылығы, екі шығармашылық емтихан (130-ға дейін).","Creative route: history, reading and two creative exams (up to 130)."));
+  ex.push(T("Назарбаев Университет принимает по своим правилам, не по ЕНТ.","Назарбаев Университеті ҰБТ-мен емес, өз ережесімен қабылдайды.","Nazarbayev University has its own admission, not UNT."));
+ }
+ const ab=[];
+ if(abroad){
+  ab.push((top?"IELTS 7.0–7.5+, TOEFL iBT 100+ (≈5.0/6)":"IELTS 6.5–7.0+, TOEFL iBT 90+ (≈4.5/6)")+T(" — целевые ориентиры"," — мақсатты бағдар"," (targets)"));
+  if(!master)ab.push("SAT 1350–1500+ / ACT 29–33+"+(p.id==="ux"||p.id==="arch"?T(" и портфолио"," және портфолио"," plus a portfolio"):"")+T(" (нужен не везде)"," (барлық жерде емес)"," (not required everywhere)"));
+  const open=new Date()<new Date("2027-01-15T18:00:00+05:00");
+  ab.push("Stipendium Hungaricum: "+(open?T("подача до 15 января 2027, 14:00 CET — это скоро!","15.01.2027, 14:00 CET дейін — жақын қалды!","apply by 15 Jan 2027, 14:00 CET. Soon!"):T("набор на 2027 закрыт, следите за следующим.","2027 қабылдауы жабылды, келесісін күтіңіз.","the 2027 round is closed; watch for the next one.")));
+  if(master||uni)ab.push(T("«Болашак» (магистратура) и DAAD: проверьте сроки на официальных сайтах.","«Болашақ» (магистратура) және DAAD: мерзімін ресми сайттан тексеріңіз.","Bolashak (Master's) and DAAD: check official deadlines."));
+  else ab.push(T("Ориентиры сроков: США — обычно ноябрь / январь; Великобритания (UCAS) — в основном январь; Türkiye Bursları — январь–февраль. Проверьте на сайте вуза.","Мерзім бағдары: АҚШ — қараша / қаңтар; Ұлыбритания (UCAS) — негізінен қаңтар; Türkiye Bursları — қаңтар–ақпан. Сайттан тексеріңіз.","Typical deadlines: US Nov / Jan; UK (UCAS) mostly January; Türkiye Bursları Jan–Feb. Check each site."));
+ }
+
+ const un=[...cities.map(k=>cn(k)+": "+RC[k][0]+T(" (проверьте наличие программы)"," (бағдарлама барын тексеріңіз)"," (check the program is offered)")),T("Сильные по стране: ","Ел бойынша мықты: ","Strong nationally: ")+p.kzUni.join(", ")];
+ if(abroad)un.push(T("За рубежом: ","Шетелде: ","Abroad: ")+p.abroadUni.join(", "));
+ if(has("reloc","stay_city","no_move"))un.push(T("Вы не хотите переезжать: начните с вузов своего города и онлайн-программ.","Көшкіңіз келмейді: өз қалаңыздың ЖОО-сы мен онлайн бағдарламалардан бастаңыз.","You prefer not to move: start with local and online options."));
+ const jobs=[T("Где искать: ","Қайда іздеу: ","Where to look: ")+RJ[p.id]];
+ cities.forEach(k=>jobs.push(cn(k)+T(", крупные площадки города: ",", қаланың ірі орындары: ",", major local employers and hubs: ")+RC[k][1]));
+ if(fc&&!cities.length)jobs.push(freeCity+T(": ищите местных работодателей на hh.kz и enbek.kz.",": жергілікті жұмыс берушілерді hh.kz, enbek.kz-тен іздеңіз.",": search local employers on hh.kz and enbek.kz."));
+ if(has("work_loc","abroad_main","hybrid_geo"))jobs.push(T("Международный старт: LinkedIn, стажировки в международных компаниях; проверьте визу и признание диплома","Халықаралық бастау: LinkedIn, халықаралық тағылымдама; виза мен дипломды мойындауды тексеріңіз","International start: LinkedIn, global internships; check visas and degree recognition")+(top||p.id==="psy"?T(" (нужна местная лицензия)."," (жергілікті лицензия керек)."," (local licence needed)."):"."));
+ jobs.push(T("Стартовые направления: ","Бастапқы бағыттар: ","Entry paths: ")+t(p.planB,lang));
+
+ return [[T("План действий","Іс-қимыл жоспары","Action plan"),plan],[T("Экзамены и баллы","Емтихандар мен балдар","Exams and scores"),ex],...(ab.length?[[T("За рубежом","Шетелде","Abroad"),ab]]:[]),[T("Университеты","Университеттер","Universities"),un],[T("Работа и старт","Жұмыс және бастау","Jobs and first steps"),jobs]];
+};
+
+const RoadBtn=({p,lang,ans,freeCity})=>{
+ const [open,setOpen]=useState(false);
+ const label=t(L("Путь к профессии","Мамандыққа жол","Career Roadmap"),lang);
+ useEffect(()=>{if(!open)return;const k=e=>e.key==="Escape"&&setOpen(false);addEventListener("keydown",k);return()=>removeEventListener("keydown",k);},[open]);
+ return html`<${React.Fragment}>
+  <button onClick=${()=>setOpen(true)} className="text-sm font-bold px-4 py-2.5 rounded-xl border-2 border-indigo-700 text-indigo-700 bg-white hover:bg-indigo-50 transition">${label}</button>
+  ${open&&ReactDOM.createPortal(html`<div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6" onClick=${()=>setOpen(false)}>
+   <div role="dialog" aria-modal="true" aria-label=${label} className="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto p-5 sm:p-7 shadow-2xl border border-indigo-100 fi" onClick=${e=>e.stopPropagation()}>
+    <div className="flex items-start justify-between gap-3 pb-4 border-b border-slate-100">
+     <div><div className="text-sm font-bold text-indigo-700">${label}</div><h3 className="text-xl sm:text-2xl font-extrabold text-slate-900">${t(p.n,lang)}</h3></div>
+     <button autoFocus aria-label="Close" onClick=${()=>setOpen(false)} className="p-2 rounded-xl text-slate-500 hover:bg-slate-100"><${Ic} n="x"/></button>
+    </div>
+    ${roadmap(p,lang,ans,freeCity).map(([h,items],i)=>html`<div key=${i} className="mt-5">
+     <h4 className="font-extrabold text-indigo-900 mb-2">${h}</h4>
+     <ul className="list-disc pl-5 space-y-1.5 text-sm text-slate-700">${items.map((x,j)=>html`<li key=${j}>${x}</li>`)}</ul>
+    </div>`)}
+    <p className="mt-5 text-xs text-slate-500">${t(L("Данные на 24.12.2026. Сроки и пороги проверяйте на testcenter.kz и сайтах вузов.","Мәлімет 24.12.2026 күніне. testcenter.kz пен ЖОО сайттарынан тексеріңіз.","As of 24 Dec 2026. Verify on testcenter.kz and university sites."),lang)}</p>
+   </div>
+  </div>`,document.body)}
+ <//>`;
+};
+
 const App=()=>{
  const [lang,setLang]=useState(()=>{try{return localStorage.getItem("profi_lang")||"ru";}catch{return "ru";}});
  const [view,setView]=useState("hero");
@@ -960,9 +1044,12 @@ const App=()=>{
         </div>
         <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2">${t(p.n,lang)}</h2>
        </div>
-       <button onClick=${()=>setSimProf(p)} className="hero-btn text-white text-sm font-bold px-4 py-2.5 rounded-xl inline-flex items-center gap-2">
-        <${Ic} n="pl" c="w-4 h-4"/>${u.simBtn}
-       </button>
+       <div className="flex flex-wrap items-center gap-2">
+        <button onClick=${()=>setSimProf(p)} className="hero-btn text-white text-sm font-bold px-4 py-2.5 rounded-xl inline-flex items-center gap-2">
+         <${Ic} n="pl" c="w-4 h-4"/>${u.simBtn}
+        </button>
+        <${RoadBtn} p=${p} lang=${lang} ans=${ans} freeCity=${freeCity}/>
+       </div>
       </div>
       <p className="text-sm sm:text-base text-slate-700 leading-relaxed">${t(p.d,lang)}</p>
       <div className="p-4 rounded-2xl bg-white border border-slate-200/80">
